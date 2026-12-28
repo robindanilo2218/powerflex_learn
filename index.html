@@ -284,6 +284,16 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 .opt .k{font-family:var(--f-mono);font-weight:600;margin-right:8px}
 .rig{position:sticky;top:45px;z-index:5;background:var(--lcd);color:var(--lcd-on);border-radius:10px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;--d4:#8FB5FF;--d3:#F29CCB;--d2:#F2B06A;--d1:#62D5B7}
 .rig-par{font:500 .9rem/1.2 var(--f-mono);color:var(--lcd-dim)}
+.rig-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rig-msg{font:500 .74rem/1.25 var(--f-mono);color:var(--lcd-dim)}
+.rig-msg.bad{color:#FFB4AB}
+.rig-e{position:relative;flex:none;padding:5px 7px 3px;border:1.5px dashed var(--lcd-dim);border-radius:8px;cursor:text}
+.rig-e:focus-within{border-style:solid;border-color:var(--lcd-on)}
+#rigIn{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;font-size:16px;cursor:text}
+.rig-d .seg.cur{animation:rigblink 1s steps(1) infinite}
+@keyframes rigblink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.rig-d .seg.cur{animation:none;border-bottom-color:var(--lcd-on);border-bottom-width:5px;padding-bottom:2px}}
+.rig-read{font-size:.95rem;color:var(--muted)}
 .rig-d{display:flex;gap:6px}
 .rig-d .seg{width:27px;border-bottom:3px solid var(--c);padding-bottom:4px;font-size:1.6rem}
 .q{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -305,16 +315,21 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 <section id="sl-armar" data-back="a «Armar»" aria-labelledby="h-armar">
   <h2 id="h-armar">Arma el código con preguntas</h2>
   <p>Elige el paso y contesta de izquierda a derecha, igual que se lee en la pantalla. Cada respuesta queda guardada en ese paso.</p>
+  <p>¿Ya tienes el valor del parámetro? Toca los dígitos de la pantalla negra y escríbelo: las respuestas se marcan solas y abajo sale lo que hace.</p>
   <p class="g">¿Qué paso vas a armar?</p>
   <div class="pick" id="stepPick" role="group" aria-label="Paso"></div>
   <p id="stepInfo" class="muted">Paso 0: lógica <code>L180</code>, velocidad <code>A410</code>, tiempo <code>L190</code>.</p>
   <p class="g">Tipo de secuencia</p>
   <div class="opts" id="modePick" role="group" aria-label="Tipo de secuencia"></div>
   <div class="q" style="--c:var(--ink)" id="qIO"></div>
-  <div class="rig" aria-live="polite">
-    <span class="rig-par" id="rigPar">Paso 0 · L180</span>
-    <div class="rig-d" id="rigDigits"><span class="seg" style="--c:var(--d4)">0</span><span class="seg" style="--c:var(--d3)">0</span><span class="seg" style="--c:var(--d2)">F</span><span class="seg" style="--c:var(--d1)">1</span></div>
+  <div class="rig">
+    <span class="rig-l"><span class="rig-par" id="rigPar">Paso 0 · L180</span><span class="rig-msg" id="rigMsg" aria-live="polite">Toca el valor para escribirlo</span></span>
+    <span class="rig-e">
+      <span class="rig-d" id="rigDigits" aria-hidden="true"><span class="seg" style="--c:var(--d4)">0</span><span class="seg" style="--c:var(--d3)">0</span><span class="seg" style="--c:var(--d2)">F</span><span class="seg" style="--c:var(--d1)">1</span></span>
+      <input id="rigIn" data-inp="rigIn" maxlength="12" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Valor del parámetro de este paso: escribe sus cuatro caracteres" aria-describedby="rigMsg">
+    </span>
   </div>
+  <p class="rig-read" id="rigRead" aria-live="polite"></p>
   <div class="q" style="--c:var(--d4)" id="qRun"></div>
   <div class="q" style="--c:var(--d2)" id="qJump"></div>
   <div class="q" style="--c:var(--d1)" id="qAdv"></div>
@@ -324,7 +339,7 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 <style>
 .st{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .st.cur{border-color:var(--ink);border-width:2px}
-.st.off{padding:6px 12px;background:transparent}.st.off .st-h b,.st.off .cd{opacity:.6}
+.st.off{padding:6px 12px;background:transparent}.st.off .st-h b,.st.off .cd{opacity:.6}.st.off .st-x{display:none}
 .st-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
 .st-h b{font:700 1.25rem/1 var(--f-display);text-transform:uppercase}
 .st-par{font:500 .85rem/1 var(--f-mono);color:var(--muted)}
@@ -335,6 +350,9 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 .st-f label{display:flex;align-items:center;gap:6px;font:500 .9rem/1 var(--f-mono)}
 .st-f input{width:84px;min-height:40px;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font:500 1rem/1 var(--f-mono);text-align:right}
 .st-f input:disabled{opacity:.45}
+.st-f input.cdin{text-align:center;letter-spacing:.12em;font-weight:600}
+.st-f input.bad{border-color:var(--err);border-width:2px}
+.st-e{font-size:.9rem;color:var(--err)}.st-e:empty{display:none}
 .st-r{font-size:.92rem;color:var(--muted)}
 .rows{display:flex;flex-direction:column;gap:8px}
 .path{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -346,7 +364,7 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 </style>
 <section id="sl-secuencia" data-back="a «Secuencia»" aria-labelledby="h-sec">
   <h2 id="h-sec">Tu secuencia completa</h2>
-  <p>Pon la frecuencia y el tiempo de cada paso. Abajo sale el recorrido y la lista lista para meterla con el teclado.</p>
+  <p>Pon el código, la frecuencia y el tiempo de cada paso. Si ya tienes los valores de un variador, escríbelos aquí tal cual. Abajo sale el recorrido y la lista para meterla con el teclado.</p>
   <p class="g">Empieza con un ejemplo (frecuencias y tiempos de muestra, cámbialos por los tuyos)</p>
   <div class="opts col" id="presets">
     <button type="button" class="opt" data-act="preset" data-p="0">Tres velocidades por tiempo y repetir</button>
@@ -2221,7 +2239,9 @@ function rTop(){
   paintLcd($('heroDigits'),st.code);
   $('heroRead').textContent=[D.run,D.jump,D.adv].filter(Boolean).join(' ');
   $('rigPar').textContent='Paso '+n+' · '+sp.logic;
-  paintLcd($('rigDigits'),st.code);
+  rigPaint();
+  const rr=$('rigRead');if(rr)rr.textContent=phys([D.run,D.jump,D.adv].filter(Boolean).join(' '));
+  if(rigStep!==n){rigStep=n;if(rigDraft===null)rigSay('Toca el valor para escribirlo');}
 }
 
 /* Constructor */
@@ -2279,16 +2299,30 @@ function changed(){save();rTop();rBuilder();rSeq();}
 /* Secuencia */
 function numOk(str,max){const t=String(str).trim().replace(',','.');if(t==='')return null;const x=Number(t);return isFinite(x)&&x>=0&&x<=max?x:null;}
 function endName(e){return e===8?'paro normal':e===9?'paro por inercia':'fallo F002';}
+/* Las ocho filas se crean una vez y después solo se actualizan: así no se pierde el foco mientras se escribe en ellas */
+function seqRowHTML(n){
+  const sp=stepPar(n);
+  return'<div class="st" id="st'+n+'"><div class="st-h"><b>Paso '+n+'</b><span class="st-c"></span><span class="tagx st-no" hidden>no se recorre</span><button type="button" class="lnk" data-act="edit" data-n="'+n+'">Preguntas</button></div>'
+   +'<div class="st-f"><label for="cd'+n+'">'+sp.logic+'<input id="cd'+n+'" class="cdin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="cde'+n+'"></label>'
+   +'<label for="hz'+n+'" class="st-x">'+sp.freq+'<input id="hz'+n+'" inputmode="decimal" autocomplete="off">Hz</label>'
+   +'<label for="s'+n+'" class="st-x">'+sp.time+'<input id="s'+n+'" inputmode="decimal" autocomplete="off">s</label></div>'
+   +'<p class="st-e" id="cde'+n+'" aria-live="polite"></p><p class="st-r st-x"></p></div>';
+}
 function rSeq(){
-  const m=state.mode,R=reach(state.seq.map(function(s){return s.code;}),m);
-  $('seqRows').innerHTML=state.seq.map(function(s,n){
-    const sp=stepPar(n),on=R.seen.indexOf(n)>=0,v=parse(s.code,m).v,usesT=!!(COND[v[2]].time||(v[2]!==0&&COND[v[3]].time)),noOut=m==='vel'&&d4Vel(v[0]).dir===2;
-    const head='<div class="st-h"><b>Paso '+n+'</b><span class="st-par">'+sp.logic+'</span>'+codeHTML(s.code)+(on?'':'<span class="tagx">no se recorre</span>')+'<button type="button" class="lnk" data-act="edit" data-n="'+n+'">Editar</button></div>';
-    if(!on)return'<div class="st off" id="st'+n+'">'+head+'</div>';
-    return'<div class="st'+(n===state.step?' cur':'')+'" id="st'+n+'">'+head
-     +'<div class="st-f"><label for="hz'+n+'">'+sp.freq+'<input id="hz'+n+'" inputmode="decimal" autocomplete="off" value="'+esc(s.hz)+'"'+(noOut?' disabled':'')+'>Hz</label>'
-     +'<label for="s'+n+'">'+sp.time+'<input id="s'+n+'" inputmode="decimal" autocomplete="off" value="'+esc(s.s)+'"'+(usesT?'':' disabled')+'>s</label></div>'
-     +'<p class="st-r">'+esc(phys(brief(s.code,n,m)))+'</p></div>';}).join('');
+  const m=state.mode,R=reach(state.seq.map(function(s){return s.code;}),m),box=$('seqRows'),act=document.activeElement;
+  if(box.children.length!==8)box.innerHTML=[0,1,2,3,4,5,6,7].map(seqRowHTML).join('');
+  state.seq.forEach(function(s,n){
+    const row=$('st'+n),on=R.seen.indexOf(n)>=0,v=parse(s.code,m).v,usesT=!!(COND[v[2]].time||(v[2]!==0&&COND[v[3]].time)),noOut=m==='vel'&&d4Vel(v[0]).dir===2;
+    row.className='st'+(on?'':' off')+(on&&n===state.step?' cur':'');
+    row.querySelector('.st-c').innerHTML=codeHTML(s.code);
+    row.querySelector('.st-no').hidden=on;
+    const cd=$('cd'+n),hz=$('hz'+n),t=$('s'+n);
+    if(cd!==act){cd.value=s.code;cd.classList.remove('bad');$('cde'+n).textContent='';}
+    if(hz!==act)hz.value=s.hz;
+    if(t!==act)t.value=s.s;
+    hz.disabled=noOut;t.disabled=!usesT;
+    row.querySelector('.st-r').textContent=phys(brief(s.code,n,m));
+  });
   rList(R);
 }
 function rList(R0){
@@ -2635,13 +2669,20 @@ document.addEventListener('input',function(e){
   if(k&&INPUTS[k]){INPUTS[k](t);return;}
   if(/^hz[0-7]$/.test(id)){const s=state.seq[+id.slice(2)];s.hz=t.value.slice(0,8);s.t=true;save();rList();}
   else if(/^s[0-7]$/.test(id)){const s=state.seq[+id.slice(1)];s.s=t.value.slice(0,8);s.t=true;save();rList();}
+  else if(/^cd[0-7]$/.test(id)){ /* el código escrito a mano: vale en cuanto tiene sus cuatro caracteres */
+    const n=+id.slice(2),raw=t.value.trim(),p=raw.length===4?parse(raw,state.mode):null,e=$('cde'+n);
+    t.classList.toggle('bad',!!p&&!p.ok);if(e)e.textContent=p&&!p.ok?p.err:'';
+    if(p&&p.ok){const s=state.seq[n];s.code=p.code;s.t=true;save();rTop();rBuilder();rSeq();}}
   else if(id==='dec'){state.dec=t.value.slice(0,4);save();rDec();}
 });
+/* al entrar a un campo de código se selecciona entero: lo que se teclea reemplaza al valor anterior */
+document.addEventListener('focusin',function(e){const t=e.target;if(t&&/^cd[0-7]$/.test(t.id||'')){try{t.select();}catch(err){}}});
 document.addEventListener('change',function(e){
   const t=e.target,id=t.id||'',k=t.dataset?t.dataset.chg:'';
   if(k&&CHANGES[k]){CHANGES[k](t);return;}
   if(/^hz[0-7]$/.test(id)){const s=state.seq[+id.slice(2)],x=numOk(t.value,500);if(x!==null){s.hz=x.toFixed(2);t.value=s.hz;save();rList();}rTop();rBuilder();}
   else if(/^s[0-7]$/.test(id)){const s=state.seq[+id.slice(1)],x=numOk(t.value,999.9);if(x!==null){s.s=x.toFixed(1);t.value=s.s;save();rList();}rTop();rBuilder();}
+  else if(/^cd[0-7]$/.test(id)){const n=+id.slice(2),p=parse(t.value.trim(),state.mode);if(p.ok)t.value=p.code;else{t.classList.add('bad');$('cde'+n).textContent=p.err+' El paso sigue en '+state.seq[n].code+'.';}}
   else if(id==='decStep'){state.decStep=+t.value;save();rDec();}
   else if(/^r[1-7]$/.test(id)){state.ruta[+id.slice(1)-1]=t.checked;save();rRuta();}
 });
@@ -2694,9 +2735,38 @@ function rIO(){
    +(outs.indexOf('r2')>=0?'<p class="muted">El relé 2 solo tiene contacto cerrado en reposo: su circuito se abre cuando la salida StepLogic se enciende.</p>':'');
   box.innerHTML=h;
 }
-function ioChanged(){save();rIO();rBuilder();rSeq();rDec();}
+function ioChanged(){save();rIO();rTop();rBuilder();rSeq();rDec();}
 ACTS.ioL=function(b,d){const o=io(),k=d.k==='1'?'l1':'l2',other=k==='l1'?'l2':'l1';o[k]=d.v;if(d.v&&o[other]===d.v)o[other]='';ioChanged();};
 ACTS.ioOut=function(b,d){const o=io();if(!d.v)o.outs=[];else{const i=o.outs.indexOf(d.v);if(i>=0)o.outs.splice(i,1);else o.outs.push(d.v);}ioChanged();};
+
+/* ---- El valor del paso también se escribe: se toca la pantalla del armador, se teclean los cuatro caracteres y las preguntas se marcan solas ---- */
+let rigDraft=null,rigStep=-1; /* rigDraft: lo tecleado hasta ahora, o null si no se está escribiendo */
+function rigSay(t,bad){const m=$('rigMsg');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!bad);}
+function rigPaint(){
+  const box=$('rigDigits');if(!box)return;
+  paintLcd(box,rigDraft===null?cur().code:(rigDraft+'    ').slice(0,4));
+  box.querySelectorAll('.seg').forEach(function(s,i){s.classList.toggle('cur',rigDraft!==null&&i===rigDraft.length);});
+}
+INPUTS.rigIn=function(t){
+  /* Se lee lo tecleado sin reescribir el campo en cada tecla: en los teclados de teléfono, cambiar el valor a media escritura duplica letras */
+  let out='',badCh='',clean='';
+  Array.from(t.value).forEach(function(ch){if(/\s/.test(ch))return;const k=val(ch);if(k<0){badCh=ch;return;}clean+=ch;if(out.length<4)out+=HEX[k];});
+  if(badCh)t.value=clean;
+  rigDraft=out;
+  const par=stepPar(state.step).logic;
+  if(out.length===4){
+    const p=parse(out,state.mode);
+    if(p.ok){rigDraft=null;t.value='';t.blur();setCode(p.v);rigSay('Leído '+par+' = '+p.code+'. Abajo quedó marcado lo que hace.');return;}
+    rigSay(p.err,true);rigDraft='';t.value='';
+  }else if(badCh)rigSay('«'+badCh+'» no existe aquí: solo 0 a 9 y A, b, C, d, E, F',true);
+  else rigSay('Escribe los cuatro caracteres de '+par+', de izquierda a derecha');
+  rigPaint();
+};
+STARTS.push(function(){
+  const i=$('rigIn');if(!i)return;
+  i.addEventListener('focus',function(){rigDraft='';i.value='';rigSay('Escribe los cuatro caracteres de '+stepPar(state.step).logic+', de izquierda a derecha');rigPaint();});
+  i.addEventListener('blur',function(){if(rigDraft===null)return;rigDraft=null;i.value='';rigPaint();if(!$('rigMsg').classList.contains('bad'))rigSay('Toca el valor para escribirlo');});
+});
 
 /* ---- Escalera: cada paso se lee como dos renglones, el del salto y el del avance ---- */
 function ladContacts(c,n){

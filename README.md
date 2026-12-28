@@ -40,6 +40,7 @@ La guía trabaja en las dos direcciones.
 - **Armar:** contestas preguntas y sale la lista. El botón «Revisar esta lista» la pasa al revisor.
 - **Leer:** escribes los valores que tiene un variador y dice qué hace cada uno y cuáles ya no están de fábrica.
 - Si la lista trae códigos `L180` a `L187`, explica la secuencia y la abre en el armador de StepLogic.
+- En StepLogic, el valor de un paso se escribe directo sobre la pantalla del armador, o en la tabla de la secuencia, y las respuestas se marcan solas.
 
 ---
 
