@@ -6,13 +6,15 @@ Todo está en un solo archivo: `index.html`.
 
 ---
 
-## Qué trae
+## Módulos
 
-- StepLogic paso por paso: parámetros L180 a L187, con preguntas que arman el código de cada paso.
-- Lector de códigos que ya están en un variador.
-- Tablas de repaso con reglas para memorizarlas.
-- Uso del teclado del variador, temporizador, contador y lógica de dos entradas.
-- Ejercicios de práctica y glosario.
+- **Teclado:** las teclas, la pantalla y la rutina para cambiar un parámetro.
+- **Puesta en marcha:** cuatro preguntas que arman la lista de parámetros y el cableado de control.
+- **Bornes:** la regleta de control, 2 y 3 hilos, y todas las funciones de entradas y salidas.
+- **Parámetros:** los 509 parámetros con buscador, valor de fábrica, rango y opciones.
+- **Fallas:** los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.
+- **StepLogic:** secuencias con L180 a L187, con escalera, simulador, temporizador y contador.
+- **Glosario.**
 
 ---
 
@@ -29,7 +31,7 @@ En Android, el visor de archivos no ejecuta los botones. Elige «Abrir con» y l
 
 ## De dónde salen los datos
 
-Del manual del usuario del variador PowerFlex serie 520, publicación 520-UM001 de Rockwell Automation.
+Del manual del usuario del variador PowerFlex serie 520, publicación 520-UM001O-ES-E de Rockwell Automation, de septiembre de 2025.
 
 El manual no está en este repositorio. Se descarga gratis en la biblioteca de Rockwell: rok.auto/literature.
 
@@ -37,11 +39,19 @@ El manual no está en este repositorio. Se descarga gratis en la biblioteca de R
 
 ## Aviso
 
-Es material de estudio independiente.
+Es material de estudio independiente, escrito con palabras propias.
 
 No es un documento de Rockwell Automation ni reemplaza al manual.
 
 Confirma cada valor en el manual de tu variador antes de ponerlo en marcha.
+
+---
+
+## Lo que falta
+
+PID, posicionamiento con encoder y configuración de red todavía no tienen módulo propio.
+
+Sus parámetros sí aparecen en el buscador.
 
 ---
 
