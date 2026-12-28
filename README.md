@@ -16,7 +16,7 @@ Todo está en un solo archivo: `index.html`.
 - **Bornes:** la regleta, 2 y 3 hilos, entradas, salidas y analógicas, con sus dibujos.
 - **Parámetros:** los 509, con buscador, valor de fábrica, rango, opciones y página del manual. Trae el revisor de valores.
 - **Fallas:** los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.
-- **StepLogic:** secuencias con L180 a L187, con escalera, simulador, temporizador y contador.
+- **StepLogic:** secuencias con L180 a L187, con escalera, simulador sobre el dibujo del cableado, temporizador y contador.
 - **PID:** preguntas que arman el lazo, consigna en porcentaje y cómo afinarlo.
 - **Posición:** encoder, cuentas por unidad, modos y home.
 - **Red:** dirección IP desde el teclado, Modbus RTU, palabra de mando y de estado.
@@ -41,6 +41,31 @@ La guía trabaja en las dos direcciones.
 - **Leer:** escribes los valores que tiene un variador y dice qué hace cada uno y cuáles ya no están de fábrica.
 - Si la lista trae códigos `L180` a `L187`, explica la secuencia y la abre en el armador de StepLogic.
 - En StepLogic, el valor de un paso se escribe directo sobre la pantalla del armador, o en la tabla de la secuencia, y las respuestas se marcan solas.
+
+---
+
+## El simulador
+
+Está en StepLogic › Simulador. También hay un atajo en la portada.
+
+La secuencia corre sobre el dibujo del cableado.
+
+- Tocas un pulsador o un final de carrera en el dibujo y se cierra o se abre.
+- Los hilos con 24 V se pintan de verde.
+- La escalera marca el paso en curso y los contactos que se cumplen.
+- Ahí mismo se elige qué hay en cada entrada: pulsador, contacto abierto o contacto cerrado.
+
+---
+
+## Dos finales de carrera en una entrada
+
+Es el cableado del plano del portón.
+
+- K2, Relay 2, bornes R5 y R6: cerrado en reposo. Deja pasar a LS-A.
+- K1, Relay 1, bornes R1 y R2: abierto en reposo. Deja pasar a LS-B.
+- Los dos relés siguen a la salida StepLogic: `t076 = 24` y `t081 = 24`.
+
+El simulador lee LS-A o LS-B según el paso, igual que el variador.
 
 ---
 

@@ -48,6 +48,7 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:var(--d4)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font:600 .9rem/1 var(--f-mono);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .count{font:600 .85rem/1.2 var(--f-mono);color:var(--muted)}
 .prs{display:flex;flex-direction:column;gap:8px}
 .pr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -85,6 +86,18 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:var(--d4)}
 .ws{font:500 9.5px var(--f-mono);fill:var(--muted)}
 .wdot{fill:var(--ink)}
 .wcap{font-size:.9rem;color:var(--muted)}
+/* Dibujos en vivo: contactos que se mueven, hilos con 24 V y aparatos que se tocan */
+.whot{stroke:var(--ok);stroke-width:3;display:none}.whot[data-on]{display:inline}
+.wdev .wcl{display:none}.wdev[data-st="c"] .wcl{display:inline}.wdev[data-st="c"] .wo{display:none}
+.wdev[data-hot] path{stroke:var(--ok);stroke-width:3}
+.wsens[data-st="c"]{stroke:var(--ok);stroke-width:3}
+.wc[data-on]{fill:var(--ok);stroke:var(--ok)}.wn[data-on]{fill:var(--bg)}
+.wload[data-on]{stroke:var(--ok);stroke-width:3}
+.wplate{fill:var(--surface);stroke:var(--muted);stroke-width:1;stroke-opacity:.75}
+.wtap{fill:transparent;stroke:none;cursor:pointer;pointer-events:all;-webkit-tap-highlight-color:transparent}
+.wtap:hover{stroke:var(--muted);stroke-width:1.5}
+.wtap:focus{outline:none}.wtap:focus-visible{stroke:var(--d4);stroke-width:3}
+.wtap:active{fill:var(--ink);fill-opacity:.12}
 .mp{font:600 .84rem/1.35 var(--f-mono);white-space:nowrap}
 .mref{font:500 .84rem/1.4 var(--f-mono);color:var(--muted)}
 </style>
@@ -93,6 +106,11 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:var(--d4)}
   <p class="eyebrow">Variador PowerFlex 525 · guía de estudio</p>
   <h1>Aprende a programarlo</h1>
   <p class="lede">Del teclado del variador al motor: ponerlo en marcha, saber qué hace cada borne, encontrar cualquier parámetro, entender una falla y armar secuencias con StepLogic. Con ejemplos resueltos. Funciona sin internet.</p>
+  <nav class="row" aria-label="Atajos">
+    <a class="chip" href="#sl-simulador">Simulador</a>
+    <a class="chip" href="#ap-sim" data-act="apSim">Simulador del portón</a>
+    <a class="chip" href="#pa-revisar">Revisar valores</a>
+  </nav>
 </header>
 
 <section id="in-buscar" aria-labelledby="h-in-buscar">
@@ -177,7 +195,7 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 </style>
 <p class="mref" style="margin-top:-22px"><span data-mp="221" data-to="226"></span> · <span data-mp="114" data-to="116"></span></p>
 <nav class="nav" aria-label="Secciones de StepLogic">
-  <a href="#inicio" class="home">Inicio</a><a href="#sl-idea">Idea</a><a href="#sl-armar">Armar</a><a href="#sl-secuencia">Secuencia</a><a href="#sl-leer">Leer</a><a href="#sl-tablas">Tablas</a><a href="#sl-teclado">Teclado</a><a href="#sl-logicas">Más lógica</a><a href="#sl-practica">Práctica</a><a href="#glosario">Glosario</a>
+  <a href="#inicio" class="home">Inicio</a><a href="#sl-idea">Idea</a><a href="#sl-armar">Armar</a><a href="#sl-simulador">Simulador</a><a href="#sl-secuencia">Secuencia</a><a href="#sl-leer">Leer</a><a href="#sl-tablas">Tablas</a><a href="#sl-teclado">Teclado</a><a href="#sl-logicas">Más lógica</a><a href="#sl-practica">Práctica</a><a href="#glosario">Glosario</a>
 </nav>
 
 
@@ -337,6 +355,35 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 </section>
 
 <style>
+.rung path.on{stroke:var(--ok);stroke-width:3}.rung .rt.on{fill:var(--ok)}
+.sim-how{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:.92rem;color:var(--muted)}
+.sim-how i{display:block;width:26px;height:0;border-top:3px solid var(--ok)}
+.sim-how i.pl{height:16px;border:1px solid var(--muted);border-radius:5px;background:var(--surface)}
+</style>
+<section id="sl-simulador" data-back="al simulador" aria-labelledby="h-sim">
+  <h2 id="h-sim">Simulador</h2>
+  <p>Tu secuencia corriendo sobre el dibujo del cableado. Arráncala y toca cada contacto del dibujo para cerrarlo o abrirlo, como si movieras el pulsador o el final de carrera.</p>
+  <div class="sim">
+    <div class="sim-lcd" id="simLcd" aria-live="polite"></div>
+    <div class="row">
+      <button type="button" class="btn" data-act="simGo">Arrancar</button>
+      <button type="button" class="btn ghost" data-act="simStop">Parar</button>
+      <button type="button" class="chip" data-act="simSpd" id="simSpd">Reloj ×5</button>
+    </div>
+    <div id="simWire"></div>
+    <p class="sim-how"><i></i><span>Hilo con 24 V</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>
+    <p class="g">Tus señales: toca aquí o en el dibujo</p>
+    <div class="opts" id="simIns"></div>
+    <p class="g">El paso en curso, en escalera</p>
+    <div class="lad" id="simLad"></div>
+    <ul class="sim-log" id="simLog" aria-label="Lo que ha pasado, lo más reciente arriba"></ul>
+  </div>
+  <details class="acc"><summary>Elegir qué hay conectado en cada entrada</summary><div id="simCfg" class="rows"></div></details>
+  <p class="muted">Corre la secuencia de <a href="#sl-secuencia">Tu secuencia completa</a>: ahí se cambian los códigos, las frecuencias y los tiempos, y están los ejemplos.</p>
+  <p class="muted">El simulador sigue las reglas del manual: en los códigos 2 y 3 basta que la entrada pase de abierta a cerrada; en los demás se mira si está cerrada o abierta. Los relés siguen a la salida StepLogic del paso. Los tiempos corren con el reloj acelerado y no se simulan las rampas. Antes de confiar en una secuencia, pruébala en banco.</p>
+</section>
+
+<style>
 .st{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .st.cur{border-color:var(--ink);border-width:2px}
 .st.off{padding:6px 12px;background:transparent}.st.off .st-h b,.st.off .cd{opacity:.6}.st.off .st-x{display:none}
@@ -396,26 +443,10 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
   .sim-log{margin:0;padding:0;list-style:none;font:500 .84rem/1.5 var(--f-mono);color:var(--muted)}
   </style>
   <h3>En escalera</h3>
-  <p>La misma secuencia, dibujada como la leería un electricista: cada paso tiene un renglón para el salto y otro para el avance. Un contacto con raya es «no activa». La flecha ↑ indica que basta el cambio de abierta a cerrada.</p>
+  <p>La misma secuencia, dibujada como la leería un electricista: cada paso tiene un renglón para el salto y otro para el avance. Un contacto con raya es «no activa». La flecha ↑ indica que basta el cambio de abierta a cerrada. Con el simulador corriendo, el paso en curso se marca en verde.</p>
   <div class="lad" id="ladAll"></div>
   <p class="muted">Es una ayuda para leerla. El variador no se programa en escalera: se programa con los códigos de la lista.</p>
-  <h3>Simulador</h3>
-  <p>Arranca la secuencia y cierra o abre tus entradas para ver por dónde camina. El paso en curso se marca en verde en la escalera.</p>
-  <div class="sim">
-    <div class="sim-lcd" id="simLcd" aria-live="polite"></div>
-    <div class="row">
-      <button type="button" class="btn" data-act="simGo">Arrancar</button>
-      <button type="button" class="btn ghost" data-act="simStop">Parar</button>
-      <button type="button" class="chip" data-act="simSpd" id="simSpd">Reloj ×5</button>
-    </div>
-    <p class="g">Tus entradas: toca para cerrar o abrir el contacto</p>
-    <div class="opts">
-      <button type="button" class="opt plainsel" data-act="simIn" data-k="1" id="simIn1" aria-pressed="false">Logic In 1</button>
-      <button type="button" class="opt plainsel" data-act="simIn" data-k="2" id="simIn2" aria-pressed="false">Logic In 2</button>
-    </div>
-    <ul class="sim-log" id="simLog" aria-label="Lo que ha pasado, lo más reciente arriba"></ul>
-    <p class="muted">El simulador sigue las reglas del manual: en los códigos 2 y 3 basta que la entrada pase de abierta a cerrada; en los demás se mira si está cerrada o abierta. Los tiempos corren con el reloj acelerado y no se simulan las rampas. Antes de confiar en una secuencia, pruébala en banco.</p>
-  </div>
+  <p><a class="lnk" href="#sl-simulador">Probar esta secuencia en el simulador</a></p>
   <h3>Lista para el variador</h3>
   <label for="lista" class="vh">Lista de parámetros</label>
   <textarea id="lista" readonly spellcheck="false"></textarea>
@@ -950,7 +981,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   <p class="lede">Casos completos: qué hace la máquina, cómo se cablea y qué parámetros se tocan. Cada uno se puede leer valor por valor, o abrir en su armador para cambiarlo con preguntas.</p>
 </header>
 <nav class="nav" aria-label="Secciones de Aplicaciones">
-  <a href="#inicio" class="home">Inicio</a><a href="#ap-lista">Ejemplos</a><a href="#ap-detalle">El ejemplo</a><a href="#ap-dos">Armar y leer</a>
+  <a href="#inicio" class="home">Inicio</a><a href="#ap-lista">Ejemplos</a><a href="#ap-detalle">El ejemplo</a><a href="#ap-sim" data-act="apSim">Simulador</a><a href="#ap-dos">Armar y leer</a>
 </nav>
 
 <section id="ap-lista" data-back="a la lista de ejemplos" aria-labelledby="h-ap-lista">
@@ -2369,7 +2400,8 @@ function rList(R0){
   const o=io();
   if(in1)L.push(o.l1?liPar(o.l1)+' = 24  (borne '+o.l1+' = Logic In 1)':'Logic In 1: un borne (t062, t063, t065 a t068) = 24');
   if(in2)L.push(o.l2?liPar(o.l2)+' = 25  (borne '+o.l2+' = Logic In 2)':'Logic In 2: otro borne (t062, t063, t065 a t068) = 25');
-  if(out){const ks=slOuts();if(ks.length)ks.forEach(function(k){L.push(SL_SAL[k][2]+' = 24  ('+SL_SAL[k][0]+', bornes '+SL_SAL[k][1]+' = salida StepLogic)');});else L.push('Salida StepLogic: t076 o t081 (relé), t069 o t072 (opto) = 24');}
+  if(out||ioMux()){const ks=slOuts();if(ks.length)ks.forEach(function(k){L.push(SL_SAL[k][2]+' = 24  ('+SL_SAL[k][0]+', bornes '+SL_SAL[k][1]+' = salida StepLogic)');});else L.push('Salida StepLogic: t076 o t081 (relé), t069 o t072 (opto) = 24');}
+  if(ioMux()&&in2)L.push('Logic In 2 lee '+liName('a')+' por el relé 2 (salida apagada) y '+liName('b')+' por el relé 1 (salida encendida)');
   if((in1&&!o.l1)||(in2&&!o.l2))W.push('La secuencia usa una entrada lógica que no tiene borne asignado. Elígelo arriba, en «¿En qué bornes están tus señales?».');
   if(rev)L.push('Reversa habilitada: A544 = 0');
   L.push('Rampa 1: P041 (acel.) y P042 (decel.)');
@@ -2382,7 +2414,8 @@ function rList(R0){
 }
 
 /* Carga una secuencia completa en el armador: viene de un ejemplo o del revisor de valores.
-   S = {mode, steps:[{code,hz,s}…8], l1, l2, outs}. Lo que no viene queda de fábrica. */
+   S = {mode, steps:[{code,hz,s}…8], l1, l2, outs, k1, k2, n1, n2, na, nb}. Lo que no viene queda de fábrica.
+   k1 y k2 dicen qué hay conectado en cada entrada; si no vienen, cada entrada vuelve a un contacto abierto sin nombre. */
 function slLoad(S){
   state.mode=S.mode==='pos'?'pos':'vel';
   state.seq=FHZ.map(function(h,i){
@@ -2392,6 +2425,9 @@ function slLoad(S){
   if(S.l1!==undefined)o.l1=LI_BORNES.indexOf(S.l1)>=0?S.l1:'';
   if(S.l2!==undefined)o.l2=LI_BORNES.indexOf(S.l2)>=0&&S.l2!==o.l1?S.l2:'';
   if(S.outs)o.outs=Object.keys(SL_SAL).filter(function(k){return S.outs.indexOf(k)>=0;});
+  o.k1=['pb','no','nc'].indexOf(S.k1)>=0?S.k1:'no';o.k2=['pb','no','nc','mux'].indexOf(S.k2)>=0?S.k2:'no';
+  ['n1','n2','na','nb'].forEach(function(k){o[k]=ioNm(S[k]);});
+  ioFix();simDevReset();
   save();rTop();rBuilder();rSeq();rDec();
 }
 
@@ -2653,7 +2689,7 @@ document.addEventListener('click',function(e){
   else if(a==='reset1'){const n=state.step;state.seq[n]={code:'00F1',hz:FHZ[n],s:'30.0',t:false};changed();}
   else if(a==='resetAll'){twoTap(b,'Toca otra vez para borrar todo',function(){const keep={ruta:state.ruta,drill:state.drill,mode:state.mode,x:state.x};state=fresh();state.ruta=keep.ruta;state.drill=keep.drill;state.mode=keep.mode;state.x=keep.x;$('dec').value='';$('decStep').value='0';save();rTop();rBuilder();rSeq();rDec();$('presetMsg').textContent='';});}
   else if(a==='preset'){
-    const P=PRESETS[+d.p],load=function(){state.mode='vel';state.seq=FHZ.map(function(h,i){const s=P.steps[i];return s?{code:s[0],hz:s[1],s:s[2],t:true}:{code:'00F1',hz:h,s:'30.0',t:false};});state.step=0;save();rTop();rBuilder();rSeq();rDec();$('presetMsg').textContent='Ejemplo cargado: '+P.name.toLowerCase()+'.';};
+    const P=PRESETS[+d.p],load=function(){state.mode='vel';state.seq=FHZ.map(function(h,i){const s=P.steps[i];return s?{code:s[0],hz:s[1],s:s[2],t:true}:{code:'00F1',hz:h,s:'30.0',t:false};});state.step=0;const o=io();o.k1='no';o.k2='no';o.n1=o.n2=o.na=o.nb='';simDevReset();save();rTop();rBuilder();rSeq();rDec();$('presetMsg').textContent='Ejemplo cargado: '+P.name.toLowerCase()+'.';};
     if(state.seq.some(function(s){return s.t;}))twoTap(b,'Toca otra vez: reemplaza tu secuencia',load);else load();}
   else if(a==='copy'){
     const ta=$('lista'),say=function(m){$('copyMsg').textContent=m;},fall=function(){ta.focus();ta.select();say('No se pudo copiar solo. El texto quedó seleccionado: cópialo desde ahí.');};
@@ -2663,6 +2699,10 @@ document.addEventListener('click',function(e){
   else if(a==='exNew')newEx();
   else if(a==='exCheck')checkArmar();
   else if(a==='exAns')answer(+d.i);
+});
+document.addEventListener('keydown',function(e){
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('wtap')||(e.key!=='Enter'&&e.key!==' '))return;
+  e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));
 });
 document.addEventListener('input',function(e){
   const t=e.target,id=t.id||'',k=t.dataset?t.dataset.inp:'';
@@ -2699,10 +2739,26 @@ function start(d){
 }
 
 /* ===== 22-apoyo.js ===== */
-/* Apoyo de StepLogic: bornes reales para Logic In 1 y 2, lectura en escalera y simulador */
+/* Apoyo de StepLogic: bornes reales para Logic In 1 y 2, qué hay conectado en cada una, lectura en escalera y simulador */
 const LI_BORNES=['05','06','07','08'];
 const SL_SAL={r1:['Relé 1','R1 y R2','t076'],r2:['Relé 2','R5 y R6','t081'],o1:['Opto 1','17 y 19','t069'],o2:['Opto 2','18 y 19','t072']};
-function io(){if(!state.x.io||typeof state.x.io!=='object')state.x.io={l1:'05',l2:'06',outs:['r1']};const o=state.x.io;if(!Array.isArray(o.outs))o.outs=o.out&&SL_SAL[o.out]?[o.out]:[];return o;}
+/* Qué puede haber en una entrada. mux: dos finales de carrera comparten Logic In 2 y los dos relés del variador eligen cuál se lee */
+const LI_KIND={pb:'Pulsador',no:'Contacto abierto',nc:'Contacto cerrado',mux:'Dos finales de carrera, por los relés'};
+function ioNm(s){return typeof s==='string'?s.replace(/[^\w .\-]/g,'').trim().slice(0,10):'';}
+function io(){
+  if(!state.x.io||typeof state.x.io!=='object')state.x.io={l1:'05',l2:'06',outs:['r1']};
+  const o=state.x.io;
+  if(!Array.isArray(o.outs))o.outs=o.out&&SL_SAL[o.out]?[o.out]:[];
+  if(['pb','no','nc'].indexOf(o.k1)<0)o.k1='no';
+  if(['pb','no','nc','mux'].indexOf(o.k2)<0)o.k2='no';
+  return o;
+}
+/* ¿Logic In 2 lee dos finales de carrera a través de los relés? */
+function ioMux(){const o=io();return o.k2==='mux'&&!!o.l2;}
+/* El nombre que lleva cada aparato en el plano. k: 1, 2, o 'a' y 'b' para los dos finales de carrera */
+function liName(k){const o=io();if(k==='a')return o.na||'LS-A';if(k==='b')return o.nb||'LS-B';return(+k===1?o.n1:o.n2)||'';}
+/* Los dos finales de carrera por los relés ocupan el relé 1 y el relé 2 */
+function ioFix(){const o=io();if(o.l1&&o.l1===o.l2)o.l2='';if(o.k2==='mux'&&(o.outs.indexOf('r1')<0||o.outs.indexOf('r2')<0))o.k2='nc';}
 /* La salida StepLogic puede repetirse en varias salidas: cada una lleva su parámetro en 24. Siempre en el orden r1, r2, o1, o2 */
 function slOuts(){const a=io().outs;return Object.keys(SL_SAL).filter(function(k){return a.indexOf(k)>=0;});}
 function slOutNames(){return slOuts().map(function(k){return SL_SAL[k][0];}).join(' y ');}
@@ -2712,18 +2768,31 @@ ADOPTS.push(function(x){
   if(d.l2===''||LI_BORNES.indexOf(d.l2)>=0)o.l2=d.l2;
   if(Array.isArray(d.outs))o.outs=Object.keys(SL_SAL).filter(function(k){return d.outs.indexOf(k)>=0;});
   else if(d.out===''||SL_SAL[d.out])o.outs=d.out?[d.out]:[];
-  if(o.l1&&o.l1===o.l2)o.l2='';
+  if(['pb','no','nc'].indexOf(d.k1)>=0)o.k1=d.k1;
+  if(['pb','no','nc','mux'].indexOf(d.k2)>=0)o.k2=d.k2;
+  ['n1','n2','na','nb'].forEach(function(k){o[k]=ioNm(d[k]);});
+  ioFix();
 });
 function liPar(b){return't0'+(60+Number(b));}
-/* Añade el borne real a cada mención de Logic In 1 o 2 */
-function phys(s){const o=io();return String(s).replace(/Logic In ([12])|\bIn ([12])\b/g,function(m,a,b){const t=(+(a||b))===1?o.l1:o.l2;return t?m+' (borne '+t+')':m;});}
+/* Añade el borne real, y el nombre del aparato si lo tiene, a cada mención de Logic In 1 o 2 */
+function phys(s){const o=io();return String(s).replace(/Logic In ([12])|\bIn ([12])\b/g,function(m,a,b){
+  const i=+(a||b),t=i===1?o.l1:o.l2;if(!t)return m;
+  const nm=i===2&&ioMux()?liName('a')+' o '+liName('b'):liName(i);
+  return m+' (borne '+t+(nm?', '+nm:'')+')';});}
+function kindPick(i){
+  const o=io(),cur=i===1?o.k1:o.k2;
+  return'<div class="opts">'+(i===1?['pb','no','nc']:['pb','no','nc','mux']).map(function(k){return opt('ioK','data-k="'+i+'" data-v="'+k+'"',LI_KIND[k],cur===k,null,true);}).join('')+'</div>';
+}
+function muxTxt(){return'<p class="muted">Con la salida StepLogic apagada, el relé 2 (R5 y R6) está cerrado y Logic In 2 lee '+esc(liName('a'))+'. Con la salida encendida, el relé 1 (R1 y R2) cierra, el relé 2 abre y lee '+esc(liName('b'))+'. Los dos relés quedan ocupados en esto: <code>t076 = 24</code> y <code>t081 = 24</code>. Los dos finales de carrera son de contacto cerrado.</p>';}
 function rIO(){
-  const box=$('qIO');if(!box)return;const o=io(),outs=slOuts();
+  const box=$('qIO');if(!box)return;const o=io(),outs=slOuts(),mux=ioMux();
   const pickL=function(k,cur,other){return'<div class="opts">'+LI_BORNES.map(function(b){return opt('ioL','data-k="'+k+'" data-v="'+b+'"','Borne '+b+(b===other?' · ocupado':''),cur===b,null,true);}).join('')+opt('ioL','data-k="'+k+'" data-v=""','No la uso',cur==='',null,true)+'</div>';};
   let h='<h3>¿En qué bornes están tus señales? <small>Entradas y salida físicas</small></h3>'
-   +'<p>Logic In 1 y Logic In 2 no son bornes fijos. Son los dos bornes que tú programes con las opciones 24 y 25. Dime cuáles y la guía los nombra en cada pregunta.</p>'
+   +'<p>Logic In 1 y Logic In 2 no son bornes fijos. Son los dos bornes que tú programes con las opciones 24 y 25. Dime cuáles y qué tienen conectado, y la guía los nombra en cada pregunta.</p>'
    +'<p class="g">Logic In 1 es el</p>'+pickL(1,o.l1,o.l2)
+   +(o.l1?'<p class="g">y ahí hay conectado</p>'+kindPick(1):'')
    +'<p class="g">Logic In 2 es el</p>'+pickL(2,o.l2,o.l1)
+   +(o.l2?'<p class="g">y ahí hay conectado</p>'+kindPick(2)+(mux?muxTxt():''):'')
    +'<p class="g">La salida StepLogic sale por · puedes marcar más de una</p><div class="opts">'+Object.keys(SL_SAL).map(function(k){return opt('ioOut','data-v="'+k+'"',SL_SAL[k][0]+' · '+SL_SAL[k][1],outs.indexOf(k)>=0,null,true);}).join('')+opt('ioOut','data-v=""','No la uso',!outs.length,null,true)+'</div>';
   const P=[];
   if(o.l1)P.push('<code>'+liPar(o.l1)+' = 24</code>');
@@ -2732,12 +2801,24 @@ function rIO(){
   h+='<p class="eq">'+(P.length?'Parámetros: '+P.join(' · '):'Sin señales físicas: la secuencia solo podrá avanzar por tiempo.')+'</p>'
    +slWire()
    +(o.l1||o.l2?'<p class="muted">Cableado de fábrica (SRC): cada contacto o sensor va entre el borne 11, que da +24 V, y su borne. El borne recibe 24 V cuando la señal está activa.</p>':'')
-   +(outs.indexOf('r2')>=0?'<p class="muted">El relé 2 solo tiene contacto cerrado en reposo: su circuito se abre cuando la salida StepLogic se enciende.</p>':'');
+   +(outs.indexOf('r2')>=0&&!mux?'<p class="muted">El relé 2 solo tiene contacto cerrado en reposo: su circuito se abre cuando la salida StepLogic se enciende.</p>':'')
+   +'<p><a class="lnk" href="#sl-simulador">Probarlo en el simulador</a></p>';
   box.innerHTML=h;
+  /* lo mismo se puede elegir desde el simulador */
+  const c=$('simCfg');
+  if(c)c.innerHTML=(o.l1?'<p class="g">Logic In 1 · borne '+o.l1+'</p>'+kindPick(1):'')+(o.l2?'<p class="g">Logic In 2 · borne '+o.l2+'</p>'+kindPick(2)+(mux?muxTxt():''):'')
+   +'<p class="muted">Los bornes y las salidas se eligen en <a href="#qIO">¿En qué bornes están tus señales?</a></p>';
 }
-function ioChanged(){save();rIO();rTop();rBuilder();rSeq();rDec();}
+function ioChanged(){ioFix();save();rIO();rTop();rBuilder();rSeq();rDec();}
 ACTS.ioL=function(b,d){const o=io(),k=d.k==='1'?'l1':'l2',other=k==='l1'?'l2':'l1';o[k]=d.v;if(d.v&&o[other]===d.v)o[other]='';ioChanged();};
 ACTS.ioOut=function(b,d){const o=io();if(!d.v)o.outs=[];else{const i=o.outs.indexOf(d.v);if(i>=0)o.outs.splice(i,1);else o.outs.push(d.v);}ioChanged();};
+/* Qué hay en la entrada. Al cambiarlo se pierde el nombre que traía de un ejemplo, y los contactos vuelven a su reposo */
+ACTS.ioK=function(b,d){
+  const o=io(),i=d.k==='1'?1:2,key='k'+i;if(o[key]===d.v||!LI_KIND[d.v]||(i===1&&d.v==='mux'))return;
+  o[key]=d.v;o['n'+i]='';if(i===2){o.na='';o.nb='';}
+  if(d.v==='mux')['r1','r2'].forEach(function(k){if(o.outs.indexOf(k)<0)o.outs.push(k);});
+  simDevReset();ioChanged();
+};
 
 /* ---- El valor del paso también se escribe: se toca la pantalla del armador, se teclean los cuatro caracteres y las preguntas se marcan solas ---- */
 let rigDraft=null,rigStep=-1; /* rigDraft: lo tecleado hasta ahora, o null si no se está escribiendo */
@@ -2770,8 +2851,10 @@ STARTS.push(function(){
 
 /* ---- Escalera: cada paso se lee como dos renglones, el del salto y el del avance ---- */
 function ladContacts(c,n){
-  const o=io(),T=stepPar(n).time,sec=numOk(state.seq[n].s,999.9),tm={t:'no',top:'Tiempo',bot:T+(sec===null?'':' · '+sec.toFixed(1)+' s')};
-  const li=function(k,nc,edge){const b=k===1?o.l1:o.l2;return{t:nc?'nc':'no',top:'In '+k+(edge?' ↑':''),bot:b?'borne '+b:'sin borne'};};
+  const o=io(),T=stepPar(n).time,sec=numOk(state.seq[n].s,999.9),tm={t:'no',top:'Tiempo',bot:T+(sec===null?'':' · '+sec.toFixed(1)+' s'),q:{tm:1}};
+  const v0=parse(state.seq[n].code,state.mode).v[0],out=state.mode==='pos'?d4Pos(v0).out:d4Vel(v0).out;
+  /* con dos finales de carrera, el contacto de In 2 lleva el nombre del que se lee en este paso */
+  const li=function(k,nc,edge){const b=k===1?o.l1:o.l2,nm=k===2&&ioMux()?liName(out?'b':'a'):liName(k);return{t:nc?'nc':'no',top:'In '+k+(edge?' ↑':''),bot:b?(nm?nm+' · '+b:'borne '+b):'sin borne',q:{k:k,nc:!!nc,edge:!!edge}};};
   switch(c){
     case 0:return{ser:[]};case 1:return{ser:[tm]};
     case 2:return{ser:[li(1,false,true)]};case 3:return{ser:[li(2,false,true)]};
@@ -2784,18 +2867,21 @@ function ladContacts(c,n){
   }
   return null;
 }
-function rungSVG(n,cond,coilTop,coilBot,label){
+/* live = {on, S, T}: con el simulador corriendo, se marca cada contacto que se cumple ahora */
+function rungSVG(n,cond,coilTop,coilBot,label,live){
   const K=ladContacts(cond,n);if(!K)return'';
   const par=K.par,H=par?128:66,y=34,L=8,R=332,cx0=44,coil=292;
   let s='<svg class="rung" viewBox="0 0 340 '+H+'" role="img" aria-label="'+esc(label)+'"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">';
   s+='<path d="M'+L+' 6V'+(H-6)+'M'+R+' 6V'+(H-6)+'"/>';
   const txt=[];
+  const met=function(k){const q=k.q;if(!live||!live.on||!q)return false;return q.step?true:q.tm?live.S.t>=live.T-1e-9:q.edge?!!live.S['e'+q.k]:(q.nc?!live.S['in'+q.k]:!!live.S['in'+q.k]);};
   const contact=function(cx,cy,k){
-    s+='<path d="M'+(cx-7)+' '+(cy-11)+'V'+(cy+11)+'M'+(cx+7)+' '+(cy-11)+'V'+(cy+11)+(k.t==='nc'?'M'+(cx-11)+' '+(cy+11)+'L'+(cx+11)+' '+(cy-11):'')+'"/>';
-    txt.push('<text x="'+cx+'" y="'+(cy-16)+'" text-anchor="middle" class="rt">'+esc(k.top)+'</text><text x="'+cx+'" y="'+(cy+24)+'" text-anchor="middle" class="rb">'+esc(k.bot)+'</text>');
+    const on=met(k);
+    s+='<path'+(on?' class="on"':'')+' d="M'+(cx-7)+' '+(cy-11)+'V'+(cy+11)+'M'+(cx+7)+' '+(cy-11)+'V'+(cy+11)+(k.t==='nc'?'M'+(cx-11)+' '+(cy+11)+'L'+(cx+11)+' '+(cy-11):'')+'"/>';
+    txt.push('<text x="'+cx+'" y="'+(cy-16)+'" text-anchor="middle" class="rt'+(on?' on':'')+'">'+esc(k.top)+'</text><text x="'+cx+'" y="'+(cy+24)+'" text-anchor="middle" class="rb">'+esc(k.bot)+'</text>');
   };
   /* contacto del paso */
-  s+='<path d="M'+L+' '+y+'H'+(cx0-7)+'"/>';contact(cx0,y,{t:'no',top:'Paso '+n,bot:'en curso'});
+  s+='<path d="M'+L+' '+y+'H'+(cx0-7)+'"/>';contact(cx0,y,{t:'no',top:'Paso '+n,bot:'en curso',q:{step:1}});
   let x=cx0+7;
   if(par){
     const a=92,b=228,cx=160,y2=96;
@@ -2811,32 +2897,33 @@ function rungSVG(n,cond,coilTop,coilBot,label){
   s+=txt.join('')+'<text x="'+coil+'" y="'+(y-18)+'" text-anchor="middle" class="rt">'+esc(coilTop)+'</text><text x="'+coil+'" y="'+(y+26)+'" text-anchor="middle" class="rb">'+esc(coilBot)+'</text></svg>';
   return s;
 }
-function stepRungs(n){
+function stepRungs(n,live){
   const s=state.seq[n],m=state.mode,v=parse(s.code,m).v,d3=v[1],d2=v[2],d1=v[3],next=(n+1)%8;
   let h='';
   if(d2!==15){
     const dest=d3<=7?'→ Paso '+d3:d3===8?'Fin: paro':d3===9?'Fin: inercia':'Fin: F002';
-    h+=rungSVG(n,d2,dest,'salto','Renglón de salto del paso '+n+': '+phys(COND[d2].sh.replace('{T}',stepPar(n).time)||'de inmediato')+', '+destTxt(d3));
+    h+=rungSVG(n,d2,dest,'salto','Renglón de salto del paso '+n+': '+phys(COND[d2].sh.replace('{T}',stepPar(n).time)||'de inmediato')+', '+destTxt(d3),live);
   }
-  if(d2!==0&&d1!==15)h+=rungSVG(n,d1,'→ Paso '+next,'avance','Renglón de avance del paso '+n+': '+phys(COND[d1].sh.replace('{T}',stepPar(n).time)||'de inmediato')+', sigue al paso '+next);
+  if(d2!==0&&d1!==15)h+=rungSVG(n,d1,'→ Paso '+next,'avance','Renglón de avance del paso '+n+': '+phys(COND[d1].sh.replace('{T}',stepPar(n).time)||'de inmediato')+', sigue al paso '+next,live);
   if(!h)h='<p class="muted">Sin renglones: este paso no avanza ni salta. Se queda corriendo hasta un paro.</p>';
   return h;
 }
 function stepLine(n){
-  const s=state.seq[n],m=state.mode,v=parse(s.code,m).v,o=io();
+  const s=state.seq[n],m=state.mode,v=parse(s.code,m).v;
   let run,out;
   if(m==='pos'){const p=d4Pos(v[0]);run='posición '+stepPar(n).units+(p.rev?' en reversa':' hacia adelante')+(p.inc?', incremental':', absoluta')+' · rampa '+p.ramp;out=p.out;}
   else{const q=d4Vel(v[0]),hz=numOk(s.hz,500);run=(q.dir===2?'sin salida al motor':(hz===null?'?':hz.toFixed(2))+' Hz '+(q.dir===1?'en reversa':'adelante'))+' · rampa '+q.ramp;out=q.out;}
-  return run+' · salida StepLogic '+(out?'encendida'+(slOuts().length?' ('+slOutNames()+')':''):'apagada');
+  return run+' · salida StepLogic '+(out?'encendida'+(slOuts().length?' ('+slOutNames()+')':''):'apagada')+(ioMux()?' · In 2 lee '+liName(out?'b':'a'):'');
 }
+function ladStepHTML(n,live){return'<div class="lad-step'+(live&&live.on?' on':'')+'" data-n="'+n+'"><p class="lad-h"><b>Paso '+n+'</b> '+codeHTML(state.seq[n].code)+' <span>'+esc(stepLine(n))+'</span></p>'+stepRungs(n,live)+'</div>';}
 function rLadAll(R){
   const box=$('ladAll');if(!box)return;
-  box.innerHTML=R.seen.map(function(n){return'<div class="lad-step" data-n="'+n+'"><p class="lad-h"><b>Paso '+n+'</b> '+codeHTML(state.seq[n].code)+' <span>'+esc(stepLine(n))+'</span></p>'+stepRungs(n)+'</div>';}).join('');
+  box.innerHTML=R.seen.map(function(n){return ladStepHTML(n,null);}).join('');
   simPaint();
 }
 
-/* ---- Simulador ---- */
-const SIM={run:false,step:-1,t:0,clock:0,in1:false,in2:false,e1:false,e2:false,log:[],timer:0,spd:5,end:''};
+/* ---- Simulador: la secuencia corre sobre el dibujo del cableado. Cada aparato se toca para cerrarlo o abrirlo ---- */
+const SIM={run:false,step:-1,t:0,clock:0,in1:false,in2:false,e1:false,e2:false,log:[],timer:0,spd:5,end:'',dv:{'1':false,'2':false,a:true,b:true},pb:{},spec:null,sig:''};
 function simT(n){return numOk(state.seq[n].s,999.9)||0;}
 /* ¿Se cumple la condición c? S lleva las entradas (in1, in2), los flancos desde que entró al paso (e1, e2) y el tiempo en el paso (t). T es el tiempo programado */
 function condOk(c,S,T){
@@ -2847,11 +2934,25 @@ function condOk(c,S,T){
   return false;
 }
 function simCond(c){return condOk(c,SIM,simT(SIM.step));}
+/* Los aparatos: '1' y '2' son lo que hay en cada entrada; 'a' y 'b', los dos finales de carrera que comparten Logic In 2 */
+function simKind(k){const o=io();return k==='a'||k==='b'?'nc':k==='1'?o.k1:o.k2==='mux'?'nc':o.k2;}
+function simDevName(k){return k==='a'||k==='b'?liName(k):(liName(+k)||'Logic In '+k);}
+function simDevs(){const o=io(),L=[];if(o.l1)L.push('1');if(o.l2){if(o.k2==='mux'){L.push('a');L.push('b');}else L.push('2');}return L;}
+/* Cada contacto vuelve a su reposo: los cerrados conducen, los abiertos no */
+function simDevReset(){const o=io();Object.keys(SIM.pb).forEach(function(k){clearTimeout(SIM.pb[k]);});SIM.pb={};SIM.dv={'1':o.k1==='nc','2':o.k2==='nc',a:true,b:true};}
+/* ¿Está encendida ahora la salida StepLogic? Detenido, los relés están en reposo */
+function simOut(){return SIM.run&&state.mode==='vel'&&SIM.step>=0&&d4Vel(parse(state.seq[SIM.step].code,'vel').v[0]).out;}
+/* Lo que ve cada entrada lógica sale de sus aparatos. Con dos finales de carrera, el relé que conduce decide cuál se lee */
+function simRead(){
+  const o=io(),out=simOut(),i1=!!o.l1&&!!SIM.dv['1'],i2=!!o.l2&&(o.k2==='mux'?!!(out?SIM.dv.b:SIM.dv.a):!!SIM.dv['2']);
+  if(i1&&!SIM.in1)SIM.e1=true;if(i2&&!SIM.in2)SIM.e2=true;SIM.in1=i1;SIM.in2=i2;
+}
 function simLog(msg){SIM.log.unshift(SIM.clock.toFixed(1)+' s · '+msg);if(SIM.log.length>12)SIM.log.pop();}
 function simEnter(n,why){SIM.step=n;SIM.t=0;SIM.e1=false;SIM.e2=false;simLog('entra al paso '+n+(why?' por '+why:''));}
-function simHalt(msg){SIM.run=false;clearInterval(SIM.timer);SIM.timer=0;SIM.end=msg;if(msg)simLog(msg);}
+function simHalt(msg){SIM.run=false;clearInterval(SIM.timer);SIM.timer=0;SIM.end=msg;if(msg)simLog(msg);simRead();}
 function simEval(){
   for(let k=0;k<10;k++){
+    simRead();
     const v=parse(state.seq[SIM.step].code,state.mode).v;
     if(v[2]!==15&&simCond(v[2])){
       if(v[1]<=7)simEnter(v[1],'salto');
@@ -2866,9 +2967,18 @@ function simTick(){
   if($('steplogic').hidden){simHalt('');simPaint();return;}
   const dt=0.1*SIM.spd;SIM.t+=dt;SIM.clock+=dt;simEval();simPaint();
 }
+/* El estado de cada aparato del dibujo: los que tocas tú y los relés, que siguen a la salida StepLogic */
+function simStates(){const out=simOut();return{'1':!!SIM.dv['1'],'2':!!SIM.dv['2'],a:!!SIM.dv.a,b:!!SIM.dv.b,k1:out,k2:!out,o_r1:out,o_r2:!out,o_o1:out,o_o2:out};}
+function simChipTxt(k){
+  const o=io(),kind=simKind(k),on=!!SIM.dv[k],named=k==='a'||k==='b'||!!liName(+k);
+  if(kind==='pb')return simDevName(k)+(named?'':' · borne '+(k==='1'?o.l1:o.l2))+(on?' · pulsado':' · pulsar');
+  return named?simDevName(k)+(on?' · cerrado':' · abierto'):'Logic In '+k+' · borne '+(k==='1'?o.l1:o.l2)+(on?' · cerrada':' · abierta');
+}
 function simPaint(){
-  const box=$('simLcd');if(!box)return;const S=SIM,o=io(),pos=state.mode==='pos';
+  const box=$('simLcd');if(!box)return;const S=SIM,o=io(),pos=state.mode==='pos',mux=ioMux();
+  simRead();
   document.querySelectorAll('#ladAll .lad-step').forEach(function(el){el.classList.toggle('on',S.run&&+el.dataset.n===S.step);});
+  const ins='<p>'+(o.l1?'Logic In 1: <b>'+(S.in1?'cerrada':'abierta')+'</b>':'')+(o.l1&&o.l2?' · ':'')+(o.l2?'Logic In 2: <b>'+(S.in2?'cerrada':'abierta')+'</b>'+(mux?', lee '+esc(liName(simOut()?'b':'a')):''):'')+'</p>';
   let h;
   if(pos)h='<p class="sim-k">Solo velocidad</p><p>El simulador recorre secuencias de velocidad. En posicionamiento el paso termina al llegar a la posición, y eso depende de la máquina.</p>';
   else if(S.run){
@@ -2876,15 +2986,26 @@ function simPaint(){
     h='<p class="sim-k">Paso '+n+' <span>'+stepPar(n).logic+' = '+s.code+'</span></p>'
      +'<p>'+(q.dir===2?'Sin salida al motor':'Va a <b>'+(hz===null?'?':hz.toFixed(2))+' Hz</b> '+(q.dir===1?'en reversa':'hacia adelante'))+', con la rampa '+q.ramp+'.</p>'
      +'<p>Salida StepLogic: <b>'+(q.out?'encendida':'apagada')+'</b>'+(slOuts().length?' · '+slOutNames():'')+'</p>'
+     +(o.l1||o.l2?ins:'')
      +'<p>Lleva <b>'+S.t.toFixed(1)+' s</b> en el paso'+(usesT?' de '+T.toFixed(1)+' s':'')+'.</p>'
      +(usesT?'<div class="sim-bar"><i style="width:'+Math.min(100,T>0?S.t/T*100:100).toFixed(0)+'%"></i></div>':'');
-  }else h='<p class="sim-k">Detenido</p><p>'+(S.end?esc(cap(S.end))+'.':'Pulsa Arrancar: equivale a la orden de marcha. La secuencia empieza en el paso 0.')+'</p>';
-  box.innerHTML=h;
-  const b1=$('simIn1'),b2=$('simIn2');
-  if(b1){b1.setAttribute('aria-pressed',String(S.in1));b1.textContent='Logic In 1'+(o.l1?' · borne '+o.l1:'')+(S.in1?' · cerrada':' · abierta');b1.disabled=!o.l1;}
-  if(b2){b2.setAttribute('aria-pressed',String(S.in2));b2.textContent='Logic In 2'+(o.l2?' · borne '+o.l2:'')+(S.in2?' · cerrada':' · abierta');b2.disabled=!o.l2;}
-  const sp=$('simSpd');if(sp)sp.textContent='Reloj ×'+S.spd;
-  const lg=$('simLog');if(lg)lg.innerHTML=S.log.map(function(x){return'<li>'+esc(x)+'</li>';}).join('');
+  }else h='<p class="sim-k">Detenido</p><p>'+(S.end?esc(cap(S.end))+'.':'Pulsa Arrancar: equivale a la orden de marcha. La secuencia empieza en el paso 0.')+'</p>'+(o.l1||o.l2?ins:'');
+  if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;}
+  /* el dibujo y los botones se crean solo cuando cambia lo que hay conectado; después se ponen al día sin redibujar, para no perder un toque */
+  const wb=$('simWire'),cb=$('simIns'),st=simStates();
+  if(wb&&cb){
+    const sp=slWireSpec(true),sig=JSON.stringify(sp);
+    if(sig!==S.sig){
+      S.sig=sig;S.spec=sp;sp.S=st;wb.innerHTML=sp.groups.length?wd(sp):'<p class="muted">Sin señales físicas: la secuencia solo avanza por tiempo.</p>';wirePaint(wb,sp,st);
+      cb.innerHTML=simDevs().map(function(k){return'<button type="button" class="opt plainsel" data-act="simDev" data-k="'+k+'" id="simIn'+(k==='b'?'B':k==='a'?'2':k)+'" aria-pressed="false"></button>';}).join('');
+    }else if(S.spec)wirePaint(wb,S.spec,st);
+    simDevs().forEach(function(k){const b=$('simIn'+(k==='b'?'B':k==='a'?'2':k));if(!b)return;const t=simChipTxt(k);if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',String(!!S.dv[k]));});
+  }
+  /* el paso en curso, en escalera, con los contactos que se cumplen */
+  const lb=$('simLad');
+  if(lb){const n=S.run?S.step:0,lh=pos?'':ladStepHTML(n,{on:S.run,S:S,T:simT(n)})+'<p><button type="button" class="lnk" data-act="edit" data-n="'+n+'">Cambiar el paso '+n+' con preguntas</button></p>';if(lb.dataset.h!==lh){lb.dataset.h=lh;lb.innerHTML=lh;}}
+  const sp2=$('simSpd');if(sp2)sp2.textContent='Reloj ×'+S.spd;
+  const lg=$('simLog');if(lg){const lh=S.log.map(function(x){return'<li>'+esc(x)+'</li>';}).join('');if(lg.dataset.h!==lh){lg.dataset.h=lh;lg.innerHTML=lh;}}
 }
 ACTS.simGo=function(){
   if(state.mode==='pos')return;
@@ -2892,11 +3013,16 @@ ACTS.simGo=function(){
   if(SIM.run)SIM.timer=setInterval(simTick,100);
 };
 ACTS.simStop=function(){if(SIM.run){simHalt('paro');}simPaint();};
-ACTS.simIn=function(b,d){
-  const k=d.k==='1'?'in1':'in2',e=d.k==='1'?'e1':'e2';
-  SIM[k]=!SIM[k];if(SIM[k])SIM[e]=true;
-  if(SIM.run){simLog('Logic In '+d.k+(SIM[k]?' se cierra':' se abre'));simEval();}
-  simPaint();
+/* Lo que cambió en un aparato: si la secuencia corre, se anota y se evalúa */
+function simNote(msg){if(SIM.run){simLog(msg);simEval();}simPaint();}
+/* Tocar un aparato, en el dibujo o en su botón. Un pulsador se suelta solo; los demás se quedan como los dejas */
+ACTS.simDev=function(b,d){
+  const k=d.k;if(simDevs().indexOf(k)<0)return;
+  if(simKind(k)==='pb'){
+    if(SIM.pb[k])return;
+    SIM.dv[k]=true;simNote(simDevName(k)+' pulsado');
+    SIM.pb[k]=setTimeout(function(){delete SIM.pb[k];SIM.dv[k]=false;simNote(simDevName(k)+' suelto');},600);
+  }else{SIM.dv[k]=!SIM.dv[k];simNote(simDevName(k)+(SIM.dv[k]?' se cierra':' se abre'));}
 };
 ACTS.simSpd=function(){SIM.spd=SIM.spd===1?5:SIM.spd===5?20:1;simPaint();};
 /* si cambia la secuencia mientras corre, se detiene para no mostrar algo que ya no es */
@@ -2909,51 +3035,102 @@ function slUses(){
     if(m==='pos'?d4Pos(v[0]).out:d4Vel(v[0]).out)out=true;});
   return{in1:in1,in2:in2,out:out};
 }
-function slWire(){
-  const o=io(),U=slUses(),rows=[],groups=[];
-  if(o.l1)rows.push({t:o.l1,kind:'no',label:'Logic In 1',sub:liPar(o.l1)+' = 24'+(U.in1?'':' · aún sin usar')});
-  if(o.l2)rows.push({t:o.l2,kind:'no',label:'Logic In 2',sub:liPar(o.l2)+' = 25'+(U.in2?'':' · aún sin usar')});
-  rows.sort(function(a,b){return a.t<b.t?-1:1;});
+/* El cableado de tus señales, como descripción para el dibujo. live: con claves y zonas de toque, para el simulador */
+function slWireSpec(live){
+  const o=io(),U=slUses(),mux=ioMux(),blocks=[],groups=[];
+  const tap=function(k){return live?{act:'simDev',k:k,label:simDevName(k)+': tocar para '+(simKind(k)==='pb'?'pulsarlo':'cerrarlo o abrirlo')}:undefined;};
+  const one=function(i,t,used){const nm=liName(i),par=liPar(t)+' = '+(23+i);return{t:t,hint:'In '+i,kind:i===1?o.k1:o.k2,k:String(i),label:nm||'Logic In '+i,sub:par+(used?'':' · aún sin usar'),tap:tap(String(i))};};
+  if(o.l1)blocks.push([one(1,o.l1,U.in1)]);
+  if(o.l2&&!mux)blocks.push([one(2,o.l2,U.in2)]);
+  if(o.l2&&mux)blocks.push([
+    {t:o.l2,hint:'In 2',ser:[{kind:'nc',k:'k2',label:'K2 · Relay 2',sub:'R5 – R6'},{kind:'nc',k:'a',label:liName('a'),sub:liPar(o.l2)+' = 25',tap:tap('a')}]},
+    {join:true,ser:[{kind:'no',k:'k1',label:'K1 · Relay 1',sub:'R1 – R2'},{kind:'nc',k:'b',label:liName('b'),sub:'mismo borne',tap:tap('b')}]}]);
+  blocks.sort(function(a,b){return a[0].t<b[0].t?-1:1;});
+  const rows=[].concat.apply([],blocks);
   if(rows.length)groups.push({type:'rail',head:RAIL11,rows:rows});
-  slOuts().forEach(function(k){const S=SL_SAL[k],op=k.charAt(0)==='o',ab=k==='r1'?['R1','R2']:k==='r2'?['R5','R6']:k==='o1'?['17','19']:['18','19'];
-    groups.push({type:'loop',a:ab[0],b:ab[1],label:'Salida StepLogic · '+S[2]+' = 24',src:op?'24 VCC':'fuente',pol:op?1:0,sub:k==='r2'?'en reposo está cerrado':op?'con bobina: diodo en paralelo':U.out?'':'ningún paso la enciende aún'});});
-  if(!groups.length)return'';
-  return'<p class="g">Así se cablea</p>'+wd({alt:'Cableado de tus señales: '+rows.map(function(r){return r.label+' entre el borne 11 y el borne '+r.t;}).join('; ')+slOuts().map(function(k){return'; salida StepLogic por '+SL_SAL[k][0]+', bornes '+SL_SAL[k][1];}).join('')+'.',groups:groups});
+  slOuts().forEach(function(k){
+    if(mux&&(k==='r1'||k==='r2'))return; /* esos dos relés ya están en el circuito de la entrada */
+    const S=SL_SAL[k],op=k.charAt(0)==='o',ab=k==='r1'?['R1','R2']:k==='r2'?['R5','R6']:k==='o1'?['17','19']:['18','19'];
+    groups.push({type:'loop',k:'o_'+k,a:ab[0],b:ab[1],label:'Salida StepLogic · '+S[2]+' = 24',src:op?'24 VCC':'fuente',pol:op?1:0,sub:k==='r2'?'en reposo está cerrado':op?'con bobina: diodo en paralelo':U.out?'':'ningún paso la enciende aún'});});
+  const says=[];
+  if(o.l1)says.push((liName(1)||'Logic In 1')+' entre el borne 11 y el borne '+o.l1);
+  if(o.l2)says.push(mux?'al borne '+o.l2+' llegan dos ramas en paralelo desde el 11: el contacto cerrado del relé 2 (R5 y R6) en serie con '+liName('a')+', y el contacto abierto del relé 1 (R1 y R2) en serie con '+liName('b'):(liName(2)||'Logic In 2')+' entre el borne 11 y el borne '+o.l2);
+  slOuts().forEach(function(k){if(!(mux&&(k==='r1'||k==='r2')))says.push('salida StepLogic por '+SL_SAL[k][0]+', bornes '+SL_SAL[k][1]);});
+  const sp={alt:'Cableado de tus señales: '+says.join('; ')+'.',groups:groups};if(live)sp.live=true;return sp;
 }
-STARTS.push(function(){rIO();simPaint();});
+function slWire(){const sp=slWireSpec(false);return sp.groups.length?'<p class="g">Así se cablea</p>'+wd(sp):'';}
+STARTS.push(function(){simDevReset();rIO();simPaint();});
 
 /* ===== 24-cableado.js ===== */
 /* Dibujos del cableado de control. Cada dibujo se arma a partir de una descripción: qué va en cada borne. */
 const B_HINT={'11':'+24 V','04':'común','01':'paro','02':'entrada','03':'entrada','05':'entrada','06':'entrada','07':'entrada','08':'entrada','12':'+10 V','13':'0-10 V','14':'común','15':'4-20 mA','16':'salida','R1':'relé NA','R2':'común','R5':'común','R6':'relé NC','17':'opto 1','18':'opto 2','19':'común','S1':'seg. 1','S2':'seg. 2','S+':'+24 V','C1':'blindaje','C2':'común'};
+/* Dibujos en vivo (spec.live): el mismo dibujo, con cada contacto en sus dos posiciones, los hilos con 24 V pintados y los aparatos que se pueden tocar.
+   Cada aparato que cambia lleva una clave k; spec.S trae cómo arranca (true = conduce). wirePaint(caja, spec, S) lo actualiza sin redibujar. */
+function wireNodes(spec){
+  const N=[];
+  spec.groups.forEach(function(g,gi){
+    if(g.type==='rail'){let node=null;
+      g.rows.forEach(function(r,ri){const id='g'+gi+'r'+ri;
+        if(!r.join||!node){node={id:id,rows:[]};N.push(node);}
+        node.rows.push({id:id,devs:r.ser?r.ser:[r]});});
+    }else if(g.type==='loop')N.push({id:'g'+gi,loop:g});
+  });
+  return N;
+}
+/* ¿Conduce? Un aparato sin clave se queda en su posición de reposo */
+function wireClosed(d,S){
+  if(d.k&&S&&(d.k in S))return!!S[d.k];
+  return d.kind==='jumper'||d.kind==='nc'||d.kind==='pbnc';
+}
 function wireSVG(spec){
-  const RH=54,GAP=14,WX=100,RX=318,SX=205,JX=116,S1=163,S2=264;
-  let y=40;const P=[],T=[],cells=[],dots=[],shapes=[];
+  const RH=54,GAP=14,WX=100,RX=318,SX=205,JX=116,S1=163,S2=264,live=!!spec.live,S0=spec.S||null;
+  let y=40;const P=[],T=[],cells=[],dots=[],shapes=[],HOT=[],DEV=[],TAP=[],PLATE=[];
   const tx=function(x,yy,s,cls,anchor){if(s)T.push('<text x="'+x+'" y="'+yy+'" class="'+cls+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+esc(s)+'</text>');};
-  const cell=function(t,yy,hint){cells.push([t,yy,hint===undefined?(B_HINT[t]||''):hint]);};
-  /* un aparato en el renglón yy: centrado en cx, con hilo desde xa hasta xb */
-  const sw=function(kind,yy,cx,xa,xb){
+  const cell=function(t,yy,hint,id,on){cells.push([t,yy,hint===undefined?(B_HINT[t]||''):hint,id||'',!!on]);};
+  const hot=function(id,d,on){HOT.push('<path class="whot" data-seg="'+id+'"'+(on?' data-on="1"':'')+' d="'+d+'"/>');};
+  /* un aparato en el renglón yy: centrado en cx, con hilo desde xa hasta xb. Con id (dibujo en vivo) la cuchilla va aparte, en sus dos posiciones */
+  const sw=function(kind,yy,cx,xa,xb,id,d){
     if(cx===undefined){cx=SX;xa=WX;xb=RX;}
     if(kind==='jumper'){P.push('M'+xa+' '+yy+'H'+xb);return;}
-    if(kind==='sens'){P.push('M'+xa+' '+yy+'H'+(cx-15)+'M'+(cx+15)+' '+yy+'H'+xb+'M'+(cx-6)+' '+yy+'L'+cx+' '+(yy-5)+'L'+(cx+6)+' '+yy+'L'+cx+' '+(yy+5)+'Z');shapes.push('<rect x="'+(cx-15)+'" y="'+(yy-9)+'" width="30" height="18" rx="2"/>');return;}
+    if(kind==='sens'){P.push('M'+xa+' '+yy+'H'+(cx-15)+'M'+(cx+15)+' '+yy+'H'+xb+'M'+(cx-6)+' '+yy+'L'+cx+' '+(yy-5)+'L'+(cx+6)+' '+yy+'L'+cx+' '+(yy+5)+'Z');shapes.push('<rect x="'+(cx-15)+'" y="'+(yy-9)+'" width="30" height="18" rx="2"'+(id?' class="wsens" data-dev="'+id+'" data-st="'+(wireClosed(d,S0)?'c':'o')+'"':'')+'/>');return;}
     P.push('M'+xa+' '+yy+'H'+(cx-13)+'M'+(cx+13)+' '+yy+'H'+xb);
     const nc=kind==='nc'||kind==='pbnc';
-    P.push(nc?'M'+(cx-13)+' '+yy+'L'+(cx+15)+' '+(yy-5)+'M'+(cx+13)+' '+yy+'V'+(yy-8):'M'+(cx-13)+' '+yy+'L'+(cx+9)+' '+(yy-10));
-    if(kind==='pb')P.push('M'+(cx-2)+' '+(yy-5)+'V'+(yy-17)+'M'+(cx-8)+' '+(yy-17)+'H'+(cx+4));
-    if(kind==='pbnc')P.push('M'+(cx+1)+' '+(yy-3)+'V'+(yy-17)+'M'+(cx-5)+' '+(yy-17)+'H'+(cx+7));
+    const shutNC='M'+(cx-13)+' '+yy+'L'+(cx+15)+' '+(yy-5),openNO='M'+(cx-13)+' '+yy+'L'+(cx+9)+' '+(yy-10);
+    const pb=kind==='pb'?'M'+(cx-2)+' '+(yy-5)+'V'+(yy-17)+'M'+(cx-8)+' '+(yy-17)+'H'+(cx+4):kind==='pbnc'?'M'+(cx+1)+' '+(yy-3)+'V'+(yy-17)+'M'+(cx-5)+' '+(yy-17)+'H'+(cx+7):'';
+    if(nc)P.push('M'+(cx+13)+' '+yy+'V'+(yy-8));
+    if(!id){P.push((nc?shutNC:openNO)+pb);return;}
+    /* en vivo: abierto y cerrado se dibujan los dos, y el estilo deja ver el que toca. El pulsador se hunde al pulsarlo */
+    const pbIn=kind==='pb'?'M'+(cx-2)+' '+yy+'V'+(yy-12)+'M'+(cx-8)+' '+(yy-12)+'H'+(cx+4):kind==='pbnc'?'M'+(cx+1)+' '+(yy-9)+'V'+(yy-12)+'M'+(cx-5)+' '+(yy-12)+'H'+(cx+7):'';
+    const open=nc?'M'+(cx-13)+' '+yy+'L'+(cx+8)+' '+(yy-14)+pbIn:openNO+pb,shut=nc?shutNC+pb:'M'+(cx-13)+' '+yy+'H'+(cx+13)+pbIn;
+    DEV.push('<g class="wdev" data-dev="'+id+'" data-st="'+(wireClosed(d,S0)?'c':'o')+'"><path class="wo" d="'+open+'"/><path class="wcl" d="'+shut+'"/></g>');
+    dots.push([cx-13,yy,1.9]);dots.push([cx+13,yy,1.9]);
+  };
+  /* la placa que marca un aparato que se puede tocar, y encima la zona que recibe el toque */
+  const tap=function(d,cx,yy,hw){
+    if(!live||!d.tap)return;
+    PLATE.push('<rect class="wplate" x="'+(cx-hw)+'" y="'+(yy-33)+'" width="'+2*hw+'" height="51" rx="8"/>');
+    TAP.push('<rect class="wtap" x="'+(cx-hw)+'" y="'+(yy-33)+'" width="'+2*hw+'" height="51" rx="8" role="button" tabindex="0" data-act="'+esc(d.tap.act)+'"'+(d.tap.k!==undefined?' data-k="'+esc(d.tap.k)+'"':'')+' aria-label="'+esc(d.tap.label||d.label||'')+'"/>');
   };
   spec.groups.forEach(function(g,gi){
     if(gi)y+=RH+GAP;
     if(g.type==='rail'){
-      const hy=y;cell(g.head.t,hy);P.push('M'+WX+' '+hy+'H'+RX);tx(SX,hy-6,g.head.label,'wl','middle');dots.push([RX,hy]);
-      g.rows.forEach(function(r){
-        y+=RH;const xa=r.join?JX:WX;
+      const hy=y;cell(g.head.t,hy,undefined,'',live);P.push('M'+WX+' '+hy+'H'+RX);tx(SX,hy-6,g.head.label,'wl','middle');dots.push([RX,hy]);
+      const nodes=live?wireNodes({groups:[g]}):null;let nodeHot=false;
+      g.rows.forEach(function(r,ri){
+        y+=RH;const xa=r.join?JX:WX,id='g'+gi+'r'+ri,lid=live?id:'';
+        /* en vivo: ¿llegan los 24 V al borne de este renglón? Cuenta cualquiera de sus ramas en paralelo */
+        if(live&&!r.join){const n=nodes.filter(function(x){return x.id==='g0r'+ri;})[0];nodeHot=!!n&&n.rows.some(function(b){return b.devs.every(function(d){return wireClosed(d,S0);});});}
         /* join: este renglón no tiene borne propio; cuelga del hilo del renglón de arriba (una rama en paralelo) */
-        if(r.join){P.push('M'+JX+' '+(y-RH)+'V'+y);dots.push([JX,y-RH]);}else cell(r.t,y,r.hint);
+        if(r.join){P.push('M'+JX+' '+(y-RH)+'V'+y);dots.push([JX,y-RH]);}else cell(r.t,y,r.hint,lid,live&&nodeHot);
+        const lead=(r.join?'M'+JX+' '+(y-RH)+'V'+y:'M'+xa+' '+y);
         /* ser: dos aparatos en serie en el mismo renglón */
-        if(r.ser){const mid=(S1+S2)/2;r.ser.forEach(function(d,i){const cx=i?S2:S1;sw(d.kind,y,cx,i?mid:xa,i?RX:mid);tx(cx,y-21,d.label,'wl','middle');tx(cx,y+13,d.sub,'ws','middle');});}
-        else{sw(r.kind,y,SX,xa,RX);tx(SX,r.kind==='jumper'?y-6:y-21,r.label,'wl','middle');tx(SX,r.kind==='sens'?y+21:y+13,r.sub,'ws','middle');}
+        if(r.ser){const mid=(S1+S2)/2;r.ser.forEach(function(d,i){const cx=i?S2:S1;tap(d,cx,y,47);sw(d.kind,y,cx,i?mid:xa,i?RX:mid,lid?lid+'d'+i:'',d);tx(cx,y-21,d.label,'wl','middle');tx(cx,y+13,d.sub,'ws','middle');});
+          if(live){const c0=wireClosed(r.ser[0],S0),c1=wireClosed(r.ser[1],S0);hot(id+'L',lead+'H'+(S1-13),nodeHot);hot(id+'M','M'+(S1+13)+' '+y+'H'+(S2-13),c1||(c0&&nodeHot));hot(id+'R','M'+(S2+13)+' '+y+'H'+RX,true);}}
+        else{tap(r,SX,y,78);sw(r.kind,y,SX,xa,RX,lid?lid+'d0':'',r);tx(SX,r.kind==='jumper'?y-6:y-21,r.label,'wl','middle');tx(SX,r.kind==='sens'?y+21:y+13,r.sub,'ws','middle');
+          if(live){if(r.kind==='jumper')hot(id+'L',lead+'H'+RX,true);else{const w=r.kind==='sens'?15:13;hot(id+'L',lead+'H'+(SX-w),nodeHot);hot(id+'R','M'+(SX+w)+' '+y+'H'+RX,true);}}}
         dots.push([RX,y]);});
       P.push('M'+RX+' '+hy+'V'+y);
+      if(live)hot('g'+gi+'P','M'+WX+' '+hy+'H'+RX+'V'+y,true);
     }else if(g.type==='pot'){
       const a=y,b=y+RH,c=y+2*RH,px=190;cell('12',a);cell('13',b);cell('14',c);
       P.push('M'+WX+' '+a+'H'+px+'V'+(a+10)+'M'+WX+' '+c+'H'+px+'V'+(c-10)+'M'+WX+' '+b+'H'+(px-9)+'M'+(px-9)+' '+b+'l-7 -4M'+(px-9)+' '+b+'l-7 4');
@@ -2965,20 +3142,40 @@ function wireSVG(spec){
       y=y0+(n-1)*RH;shapes.push('<rect x="'+BX+'" y="'+(y0-17)+'" width="164" height="'+(y-y0+34)+'" rx="4"/>');
       const mid=(y0+y)/2,L=g.title||[];L.forEach(function(s,i){tx(288,mid+4+(i-(L.length-1)/2)*12,s,i?'ws':'wl','middle');});
     }else if(g.type==='loop'){
-      const a=y,b=y+RH,LX=190,R2=306,mid=a+RH/2;cell(g.a,a,g.ha);cell(g.b,b,g.hb);
-      P.push('M'+WX+' '+a+'H'+(LX-22)+'M'+(LX+22)+' '+a+'H'+R2+'V'+(mid-11)+'M'+R2+' '+(mid+11)+'V'+b+'H'+WX);
-      shapes.push('<rect x="'+(LX-22)+'" y="'+(a-9)+'" width="44" height="18" rx="2"/><circle cx="'+R2+'" cy="'+mid+'" r="11"/>');
+      const a=y,b=y+RH,LX=190,R2=306,mid=a+RH/2,id='g'+gi,on=live&&!!(S0&&g.k&&S0[g.k]);cell(g.a,a,g.ha);cell(g.b,b,g.hb);
+      const lp='M'+WX+' '+a+'H'+(LX-22)+'M'+(LX+22)+' '+a+'H'+R2+'V'+(mid-11)+'M'+R2+' '+(mid+11)+'V'+b+'H'+WX;
+      P.push(lp);if(live)hot(id,lp,on);
+      shapes.push('<rect x="'+(LX-22)+'" y="'+(a-9)+'" width="44" height="18" rx="2"'+(live?' class="wload" data-load="'+id+'"'+(on?' data-on="1"':''):'')+'/><circle cx="'+R2+'" cy="'+mid+'" r="11"/>');
       tx(LX,a+4,'carga','ws','middle');tx(LX,a-15,g.label,'wl','middle');tx(R2-16,mid+3,g.src||'fuente','ws','end');
       if(g.pol){tx(R2+14,mid-9,'+','wl');tx(R2+14,mid+15,'−','wl');}
       tx(LX,b+13,g.sub,'ws','middle');y=b;
     }
   });
   const H=y+30;
-  let s='<svg viewBox="0 0 340 '+H+'" role="img" aria-label="'+esc(spec.alt||'Dibujo del cableado')+'"><rect x="6" y="4" width="94" height="'+(H-8)+'" rx="8" class="wb"/><text x="14" y="18" class="wt">VARIADOR</text>';
-  s+='<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+P.join('')+'"/>'+shapes.join('')+'</g>';
-  dots.forEach(function(d){s+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="2.6" class="wdot"/>';});
-  cells.forEach(function(c){s+='<rect x="62" y="'+(c[1]-11)+'" width="38" height="22" rx="3" class="wc"/><text x="81" y="'+(c[1]+4)+'" text-anchor="middle" class="wn">'+esc(c[0])+'</text>'+(c[2]?'<text x="12" y="'+(c[1]+3)+'" class="wh">'+esc(c[2])+'</text>':'');});
-  return s+T.join('')+'</svg>';
+  let s='<svg viewBox="0 0 340 '+H+'" role="'+(live?'group':'img')+'" aria-label="'+esc(spec.alt||'Dibujo del cableado')+'"><rect x="6" y="4" width="94" height="'+(H-8)+'" rx="8" class="wb"/><text x="14" y="18" class="wt">VARIADOR</text>'+PLATE.join('');
+  s+='<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+P.join('')+'"/>'+shapes.join('')+(live?'<g class="whots">'+HOT.join('')+'</g>'+DEV.join(''):'')+'</g>';
+  dots.forEach(function(d){s+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="'+(d[2]||2.6)+'" class="wdot"/>';});
+  cells.forEach(function(c){const at=c[3]?' data-cell="'+c[3]+'"':'',on=c[4]?' data-on="1"':'';s+='<rect x="62" y="'+(c[1]-11)+'" width="38" height="22" rx="3" class="wc"'+at+on+'/><text x="81" y="'+(c[1]+4)+'" text-anchor="middle" class="wn"'+at+on+'>'+esc(c[0])+'</text>'+(c[2]?'<text x="12" y="'+(c[1]+3)+'" class="wh">'+esc(c[2])+'</text>':'');});
+  return s+T.join('')+TAP.join('')+'</svg>';
+}
+/* Pone un dibujo en vivo al día: S trae, por clave, qué aparatos conducen ahora */
+function wirePaint(box,spec,S){
+  if(!box)return;
+  const set=function(sel,on){box.querySelectorAll(sel).forEach(function(el){if(on)el.setAttribute('data-on','1');else el.removeAttribute('data-on');});};
+  wireNodes(spec).forEach(function(n){
+    if(n.loop){const on=!!(S&&n.loop.k&&S[n.loop.k]);set('[data-seg="'+n.id+'"]',on);set('[data-load="'+n.id+'"]',on);return;}
+    const br=n.rows.map(function(r){return r.devs.map(function(d){return wireClosed(d,S);});});
+    const nodeHot=br.some(function(c){return c.every(Boolean);});
+    n.rows.forEach(function(r,i){const c=br[i],last=c.length-1;
+      r.devs.forEach(function(d,j){const el=box.querySelector('[data-dev="'+r.id+'d'+j+'"]');if(!el)return;
+        el.setAttribute('data-st',c[j]?'c':'o');
+        /* la cuchilla se pinta cuando está cerrada y tiene 24 V de algún lado */
+        if(c[j]&&(j===last||nodeHot))el.setAttribute('data-hot','1');else el.removeAttribute('data-hot');});
+      set('[data-seg="'+r.id+'L"]',nodeHot);
+      if(c.length===2)set('[data-seg="'+r.id+'M"]',c[1]||(c[0]&&nodeHot));
+    });
+    set('[data-cell="'+n.id+'"]',nodeHot);
+  });
 }
 /* Mapa de la regleta tal como se ve en el variador: dos filas */
 function stripSVG(sel){
@@ -3009,7 +3206,7 @@ const WIRES={
   home:function(){return{alt:'Home automático: sensor de home entre 11 y 05, y contacto de buscar home entre 11 y 06.',groups:[{type:'rail',head:RAIL11,rows:[{t:'05',kind:'sens',label:'Sensor de home',sub:'t065 = 34'},{t:'06',kind:'no',label:'Buscar home',sub:'t066 = 35'}]}]};},
   rs485:function(){return{alt:'RS-485: solo los pines 4 y 5 del conector RJ45, al positivo y al negativo del maestro.',groups:[{type:'box',title:['Maestro','Modbus RTU'],rows:[{t:'4',hint:'RJ45',pin:'TxRxD +'},{t:'5',hint:'RJ45',pin:'TxRxD −'}]}]};}
 };
-function wd(spec){return'<div class="wd">'+wireSVG(spec)+'</div>';}
+function wd(spec){return'<div class="wd'+(spec.live?' live':'')+'">'+wireSVG(spec)+'</div>';}
 STARTS.push(function(){document.querySelectorAll('[data-wire]').forEach(function(el){const f=WIRES[el.dataset.wire];if(f)el.innerHTML=wireSVG(f());});});
 
 /* ===== 25-data-params.js ===== */
@@ -4077,7 +4274,11 @@ ACTS.pid2rv=function(b){rvFrom(b,'pidLista');};
 ACTS.rvClear=function(b){twoTap(b,'Toca otra vez para borrar',function(){rvSet('');});};
 /* Del revisor al armador de StepLogic */
 ACTS.rv2sl=function(b){
-  if(!RVLAST)return;const S=rvToSl(RVLAST.V,RVLAST.given),load=function(){mark(b,$('sl-secuencia'));slLoad(S);$('presetMsg').textContent='Secuencia cargada desde el revisor de valores.';go('sl-secuencia');};
+  if(!RVLAST)return;const S=rvToSl(RVLAST.V,RVLAST.given),o=io();
+  const ej=typeof APPS!=='undefined'?APPS.filter(function(A){return A.sl&&apText(A)===(state.x.rev||'');})[0]:null;
+  if(ej)Object.keys(ej.sl).forEach(function(k){S[k]=ej.sl[k];});
+  else if(S.l1===o.l1&&S.l2===o.l2&&S.outs.slice().sort().join()===slOuts().slice().sort().join())['k1','k2','n1','n2','na','nb'].forEach(function(k){S[k]=o[k];}); /* mismos bornes: se conserva lo que ya habías dicho que hay conectado */
+  const load=function(){mark(b,$('sl-secuencia'));slLoad(S);$('presetMsg').textContent='Secuencia cargada desde el revisor de valores.';go('sl-secuencia');};
   if(state.seq.some(function(x){return x.t;}))twoTap(b,'Toca otra vez: reemplaza tu secuencia',load);else load();
 };
 ADOPTS.push(function(x){if(typeof x.rev==='string')state.x.rev=x.rev.slice(0,6000);});
@@ -4094,8 +4295,9 @@ const APPS=[
  como:[
   'El borne 02 lleva un puente al 11: la orden de marcha está siempre puesta. Quien decide si el motor gira es la secuencia, porque tiene pasos sin salida al motor.',
   'PB1 es Logic In 1, en el borne 05. Los dos finales de carrera comparten Logic In 2, en el borne 06.',
-  'Los dos relés del variador siguen a la salida StepLogic y eligen qué final de carrera se lee. Con la salida apagada, pasos 0 a 3, el relé 2 está cerrado y pasa LS-A. Con la salida encendida, pasos 4 a 7, el relé 1 cierra y pasa LS-B.',
-  'Los finales de carrera son de contacto cerrado: abren al llegar al extremo.',
+  'K1 y K2 son los dos relés que trae el variador. K1 es el Relay 1, bornes R1 y R2, abierto en reposo. K2 es el Relay 2, bornes R5 y R6, cerrado en reposo. Los dos siguen a la salida StepLogic y eligen qué final de carrera se lee.',
+  'Relés en reposo, pasos 0 a 3: K2 conduce y Logic In 2 lee LS-A. Relés accionados, pasos 4 a 7: K1 cierra, K2 abre y Logic In 2 lee LS-B.',
+  'Los finales de carrera son de contacto cerrado: abren al llegar al extremo. Adelante lleva el portón hacia LS-A y reversa hacia LS-B.',
   'En los pasos de espera la secuencia pregunta por las dos entradas a la vez (códigos 7, 8, 9 y A). El manual dice que «las dos activas» se lee por nivel: cuenta cómo está la entrada en ese momento, no el cambio. El plano usa la misma idea en las otras combinaciones.'
  ],
  pars:[
@@ -4112,8 +4314,8 @@ const APPS=[
   ['t064','1','Por nivel: con la marcha puesta, arranca en cuanto el borne 01 se cierra'],
   ['t065','24','Borne 05: Logic In 1, el pulsador PB1'],
   ['t066','25','Borne 06: Logic In 2, los finales de carrera'],
-  ['t076','24','El relé 1 sigue a la salida StepLogic'],
-  ['t081','24','El relé 2 sigue a la salida StepLogic'],
+  ['t076','24','K1, Relay 1 (R1 y R2): sigue a la salida StepLogic'],
+  ['t081','24','K2, Relay 2 (R5 y R6): sigue a la salida StepLogic'],
   ['A543','1','Arranca al energizar, sin quitar y poner la marcha'],
   ['A544','0','Reversa permitida'],
   ['#','Velocidades de los pasos que mueven'],
@@ -4125,8 +4327,13 @@ const APPS=[
  ],
  pasos:['Parado. Espera a que PB1 esté suelto.','Listo para ir adelante. Arranca con PB1 pulsado y LS-A cerrado.','Adelante. Espera a que sueltes PB1.','Adelante. Para con otro pulso o al abrirse LS-A.',
   'Parado, con los relés accionados. Espera a que PB1 esté suelto.','Listo para ir en reversa. Arranca con PB1 pulsado y LS-B cerrado.','Reversa. Espera a que sueltes PB1.','Reversa. Para con otro pulso o al abrirse LS-B.'],
- sl:{l1:'05',l2:'06',outs:['r1','r2']},sim:true,
- cab:['PB1, de contacto abierto, entre el borne 11 y el 05.','LS-A en serie con el contacto del relé 2 (R5 y R6), entre el 11 y el 06.','LS-B en serie con el contacto del relé 1 (R1 y R2), también entre el 11 y el 06.','Puente del 11 al 02. El puente del 11 al 01 es el de fábrica.'],
+ sl:{l1:'05',l2:'06',outs:['r1','r2'],k1:'pb',k2:'mux',n1:'PB1',na:'LS-A',nb:'LS-B'},sim:true,
+ cab:['PB1, de contacto abierto, entre el borne 11 y el 05, con el cable 05.',
+  'LS-A: su común, el cable 2, va al borne 11. Su otro lado, el cable 1, pasa por el contacto de K2 (Relay 2, bornes R5 y R6) y llega al borne 06.',
+  'LS-B: su común, el cable 3, va al borne 11. Su otro lado, el cable 4, pasa por el contacto de K1 (Relay 1, bornes R1 y R2) y llega también al borne 06.',
+  'Puente del 11 al 02. El puente del 11 al 01 es el de fábrica: en servicio va ahí una fotocelda o una banda de seguridad de contacto cerrado.',
+  'Entradas digitales en SRC, como vienen de fábrica. Los bornes S1, S2 y S+ conservan su puente de fábrica: el plano no usa la función de seguridad.',
+  'Potencia: línea de 460 V trifásica y tierra, por el seccionador Q1, a R/L1, S/L2 y T/L3. De U/T1, V/T2 y W/T3 sale el motor M1, de 1 HP, conectado para 460 V.'],
  ver:'d391 muestra el paso en curso. b014 muestra las entradas 05 y 06. d394 muestra los dos relés.',
  ojo:[
   'A413 va igual que A412, y A417 igual que A416. De fábrica valen 20 y 60 Hz: con esos valores la velocidad cambiaría al soltar el pulsador.',
@@ -4138,14 +4345,18 @@ const APPS=[
  ],
  nota:'En un variador que ya estuvo programado, el plano sugiere empezar con P053 = 2, que lo deja de fábrica. Es opcional.',
  fuente:'Plano del taller «Portón eléctrico», rev 2 del 23/12/2026.',
- wire:function(){return{alt:'Cableado del portón, todo contra el borne 11: puente al 01, puente al 02, pulsador PB1 al 05, y al 06 dos ramas en paralelo: el contacto cerrado del relé 2 en serie con LS-A, y el contacto abierto del relé 1 en serie con LS-B.',
+ wire:function(live){
+  const tp=function(act,k,label){return live?{act:act,k:k,label:label}:undefined;};
+  const sp={alt:'Cableado del portón, todo contra el borne 11: '+(live?'fotocelda o banda al 01':'puente al 01')+', puente al 02, pulsador PB1 al 05, y al 06 dos ramas en paralelo: el contacto cerrado de K2, Relay 2, bornes R5 y R6, en serie con LS-A; y el contacto abierto de K1, Relay 1, bornes R1 y R2, en serie con LS-B.',
   groups:[{type:'rail',head:RAIL11,rows:[
-   {t:'01',kind:'jumper',label:'Puente de fábrica',sub:'en servicio: fotocelda cerrada'},
+   live?{t:'01',kind:'nc',k:'s01',label:'Fotocelda o banda',sub:'hoy es un puente',tap:tp('gtDev','s01','Fotocelda o banda del borne 01: tocar para abrirla o cerrarla')}
+       :{t:'01',kind:'jumper',label:'Puente de fábrica',sub:'en servicio: fotocelda cerrada'},
    {t:'02',kind:'jumper',label:'Puente: marcha siempre puesta',sub:'t062 = 48'},
-   {t:'05',hint:'In 1',kind:'pb',label:'PB1',sub:'Logic In 1 · t065 = 24'},
-   {t:'06',hint:'In 2',ser:[{kind:'nc',label:'Relé 2',sub:'R5 y R6'},{kind:'nc',label:'LS-A',sub:'abre al llegar'}]},
-   {join:true,ser:[{kind:'no',label:'Relé 1',sub:'R1 y R2'},{kind:'nc',label:'LS-B',sub:'abre al llegar'}]}
-  ]}]};}},
+   {t:'05',hint:'In 1',kind:'pb',k:'pb',label:'PB1',sub:'cable 05 · t065 = 24',tap:tp('gtPb','','PB1: tocar para pulsarlo')},
+   {t:'06',hint:'In 2',ser:[{kind:'nc',k:'k2',label:'K2 · Relay 2',sub:'R5 – R6'},{kind:'nc',k:'lsa',label:'LS-A',sub:'cables 1 y 2',tap:tp('gtDev','lsa','LS-A: tocar para abrirlo a mano o soltarlo')}]},
+   {join:true,ser:[{kind:'no',k:'k1',label:'K1 · Relay 1',sub:'R1 – R2'},{kind:'nc',k:'lsb',label:'LS-B',sub:'cables 4 y 3',tap:tp('gtDev','lsb','LS-B: tocar para abrirlo a mano o soltarlo')}]}
+  ]}]};
+  if(live)sp.live=true;return sp;}},
 {id:'pulsadores',nom:'Marcha y paro con pulsadores, velocidad con potenciómetro',corto:'Pulsadores y potenciómetro',tipo:'Mando por bornes, 3 hilos',
  que:'Un pulsador arranca, otro para y un potenciómetro en la puerta del tablero da la velocidad. El motor sigue en marcha al soltar el pulsador de arranque.',
  como:['El pulsador de paro es de contacto cerrado y va en el borne 01, en lugar del puente de fábrica.','El potenciómetro se alimenta del propio variador: extremos en los bornes 12 y 14, y el cursor en el 13.'],
@@ -4328,8 +4539,8 @@ ACTS.apPick=function(b,d){if(!apGet(d.id))return;state.x.ap=d.id;save();rApPick(
 ACTS.apRev=function(b,d){const A=apGet(d.id);if(!A)return;if(!d.stay)mark(b,$('pa-revisar'));rvSet(apText(A));if(!d.stay)go('pa-revisar');};
 /* Cambiarlo: el ejemplo va a su armador */
 ACTS.apSl=function(b,d){
-  const A=apGet(d.id);if(!A||!A.sl)return;const D=apRead(A),S=rvToSl(D.V,D.given);S.l1=A.sl.l1;S.l2=A.sl.l2;S.outs=A.sl.outs;
-  const load=function(){mark(b,$('sl-secuencia'));slLoad(S);$('presetMsg').textContent='Ejemplo cargado: '+A.corto.toLowerCase()+'.'+(A.sim?' Su simulador, con el portón y los finales de carrera, está en Aplicaciones.':'');go('sl-secuencia');};
+  const A=apGet(d.id);if(!A||!A.sl)return;const D=apRead(A),S=rvToSl(D.V,D.given);Object.keys(A.sl).forEach(function(k){S[k]=A.sl[k];});
+  const load=function(){mark(b,$('sl-secuencia'));slLoad(S);$('presetMsg').textContent='Ejemplo cargado: '+A.corto.toLowerCase()+'.'+(A.sl.k2==='mux'?' El simulador de aquí ya lee '+A.sl.na+' o '+A.sl.nb+' según los relés. El del portón que se mueve solo está en Aplicaciones.':'');go('sl-secuencia');};
   if(state.seq.some(function(x){return x.t;}))twoTap(b,'Toca otra vez: reemplaza tu secuencia',load);else load();
 };
 ACTS.apAr=function(b,d){
@@ -4343,22 +4554,25 @@ ACTS.apPid=function(b,d){
   rPid();mark(b,$('pid-config'));go('pid-config');
 };
 
-/* ---- Simulador del portón: las mismas reglas de condiciones del simulador de StepLogic, con un portón que se mueve ----
-   pos va de 0 (en LS-B) a 100 (en LS-A). Adelante lo lleva hacia LS-A. Los finales de carrera son cerrados y abren en el extremo. */
-const GT={on:false,step:0,t:0,in1:false,in2:false,e1:false,e2:false,pos:50,pb:0,log:[],timer:0,spd:1,codes:[],names:[],hz:[],a:true,b:true,travel:6};
-function gtQ(){return d4Vel(parse(GT.codes[GT.step],'vel').v[0]);}
+/* ---- Simulador del portón: las mismas reglas de condiciones del simulador de StepLogic, sobre el dibujo del plano y con un portón que se mueve ----
+   pos va de 0 (en LS-B) a 100 (en LS-A). Adelante lo lleva hacia LS-A. Los finales de carrera son cerrados y abren en el extremo, o cuando se abren a mano.
+   run: la secuencia corre. Se detiene mientras el borne 01 está abierto y vuelve a empezar en el paso 0 al cerrarlo. */
+const GT={on:false,run:true,step:0,t:0,in1:false,in2:false,e1:false,e2:false,pos:50,pb:0,hold:false,s01:true,fa:false,fb:false,log:[],timer:0,spd:1,codes:[],names:[],hz:[],a:true,b:true,travel:6,spec:null};
+function gtQ(){return GT.run?d4Vel(parse(GT.codes[GT.step],'vel').v[0]):{ramp:1,out:false,dir:2};}
 function gtLog(m){GT.log.unshift(m);if(GT.log.length>9)GT.log.pop();}
 function gtEnter(n,why){GT.step=n;GT.t=0;GT.e1=false;GT.e2=false;gtLog('Paso '+n+(why?', por '+why:'')+': '+GT.names[n]);}
 function gtStop(){GT.on=false;clearInterval(GT.timer);GT.timer=0;}
 function gtEval(){
   for(let k=0;k<10;k++){
     /* los finales de carrera y el relé que deja pasar a uno o al otro */
-    const a=GT.pos<100,b=GT.pos>0;
-    if(a!==GT.a){GT.a=a;gtLog(a?'LS-A se cierra':'LS-A se abre: llegó al extremo');}
-    if(b!==GT.b){GT.b=b;gtLog(b?'LS-B se cierra':'LS-B se abre: llegó al extremo');}
+    const a=GT.pos<100&&!GT.fa,b=GT.pos>0&&!GT.fb;
+    if(a!==GT.a){GT.a=a;gtLog(a?'LS-A se cierra':GT.fa?'LS-A se abre: lo abriste a mano':'LS-A se abre: llegó al extremo');}
+    if(b!==GT.b){GT.b=b;gtLog(b?'LS-B se cierra':GT.fb?'LS-B se abre: lo abriste a mano':'LS-B se abre: llegó al extremo');}
+    const i1=GT.hold||GT.pb>0;if(i1&&!GT.in1)GT.e1=true;GT.in1=i1;
     const in2=gtQ().out?b:a;if(in2&&!GT.in2)GT.e2=true;GT.in2=in2;
+    if(!GT.run)return;
     const v=parse(GT.codes[GT.step],'vel').v;
-    if(v[2]!==15&&condOk(v[2],GT,30)){if(v[1]<=7)gtEnter(v[1],'salto');else{gtLog('Fin del programa');gtStop();return;}}
+    if(v[2]!==15&&condOk(v[2],GT,30)){if(v[1]<=7)gtEnter(v[1],'salto');else{gtLog('Fin del programa');GT.run=false;return;}}
     else if(v[2]!==0&&v[3]!==15&&condOk(v[3],GT,30))gtEnter((GT.step+1)%8,'avance');
     else return;
   }
@@ -4367,46 +4581,80 @@ function gtTick(){
   if(!GT.on)return;
   if(!$('gtBox')||$('aplicaciones').hidden){gtStop();return;}
   const dt=0.1*GT.spd;GT.t+=dt;
-  if(GT.pb>0){GT.pb-=dt;if(GT.pb<=0){GT.pb=0;GT.in1=false;gtLog('PB1 suelto');}}
+  if(GT.pb>0){GT.pb-=dt;if(GT.pb<=0){GT.pb=0;if(!GT.hold)gtLog('PB1 suelto');}}
   const q=gtQ(),d=100/GT.travel*dt;
   if(q.dir===0)GT.pos=Math.min(100,GT.pos+d);else if(q.dir===1)GT.pos=Math.max(0,GT.pos-d);
   gtEval();gtPaint();
 }
 function gtPower(){
-  gtStop();GT.on=true;GT.in1=false;GT.pb=0;GT.log=[];GT.a=GT.pos<100;GT.b=GT.pos>0;GT.in2=GT.a;
+  gtStop();GT.on=true;GT.run=true;GT.in1=false;GT.pb=0;GT.hold=false;GT.s01=true;GT.fa=false;GT.fb=false;GT.log=[];GT.a=GT.pos<100;GT.b=GT.pos>0;GT.in2=GT.a;
   gtLog('Se energiza con el portón '+(GT.pos<=0?'en LS-B':GT.pos>=100?'en LS-A':'a medio camino'));
   gtEnter(0,'');gtEval();gtPaint();GT.timer=setInterval(gtTick,100);
 }
+/* Cómo está cada aparato del dibujo */
+function gtStates(){const out=gtQ().out;return{s01:GT.s01,pb:GT.in1,k2:!out,lsa:GT.a,k1:out,lsb:GT.b};}
 function gtInit(A,D){
   GT.codes=rvCodes(D.V,'vel');GT.names=A.pasos;GT.hz=[0,1,2,3,4,5,6,7].map(function(i){return D.V['A'+(410+i)];});
-  GT.pos=50;GT.spd=1;gtPower();
+  GT.pos=50;GT.spd=1;GT.spec=A.wire(true);GT.spec.S={s01:true,pb:false,k2:true,lsa:true,k1:false,lsb:true};
+  const w=$('gtWire');if(w){w.innerHTML=wd(GT.spec);wirePaint(w,GT.spec,GT.spec.S);}
+  gtPower();
 }
 function gtHTML(){
-  return'<h3>Pruébalo</h3><p>Pulsa PB1 y mira por dónde camina la secuencia. El portón se mueve solo y abre el final de carrera al llegar.</p>'
+  return'<h3 id="ap-sim" style="scroll-margin-top:58px">Simulador</h3><p>Es el plano, funcionando. Pulsa PB1 y mira por dónde camina la secuencia: el portón se mueve solo y abre el final de carrera al llegar. En el dibujo puedes tocar PB1, LS-A, LS-B y la fotocelda del borne 01.</p>'
    +'<div class="sim" id="gtBox"><div class="gt-track" id="gtTrack"><span>LS-B</span><div class="gt-rail"><i id="gtGate"></i></div><span>LS-A</span></div>'
    +'<div class="sim-lcd" id="gtLcd" aria-live="polite"></div>'
    +'<div class="row"><button type="button" class="btn" data-act="gtPb">Pulsar PB1</button><button type="button" class="btn ghost" data-act="gtOn">Energizar de nuevo</button><button type="button" class="chip" data-act="gtSpd" id="gtSpd">Reloj ×1</button></div>'
+   +'<div id="gtWire"></div>'
+   +'<p class="sim-how"><i></i><span>Hilo con 24 V</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>'
+   +'<p class="g">También a mano</p><div class="opts">'
+   +'<button type="button" class="opt plainsel" data-act="gtHold" id="gtHold" aria-pressed="false">Mantener PB1 pulsado</button>'
+   +'<button type="button" class="opt plainsel" data-act="gtDev" data-k="lsa" id="gtFa" aria-pressed="false">Abrir LS-A</button>'
+   +'<button type="button" class="opt plainsel" data-act="gtDev" data-k="lsb" id="gtFb" aria-pressed="false">Abrir LS-B</button>'
+   +'<button type="button" class="opt plainsel" data-act="gtDev" data-k="s01" id="gtS01" aria-pressed="false">Abrir el borne 01</button></div>'
    +'<p class="g">¿Dónde está el portón al energizar?</p><div class="row"><button type="button" class="chip" data-act="gtPos" data-v="0">En LS-B</button><button type="button" class="chip" data-act="gtPos" data-v="50">A medio camino</button><button type="button" class="chip" data-act="gtPos" data-v="100">En LS-A</button></div>'
    +'<ul class="sim-log" id="gtLog" aria-label="Lo que ha pasado, lo más reciente arriba"></ul>'
-   +'<p class="muted">Es un modelo para entender la secuencia. Sigue las reglas de condiciones del manual, con un portón imaginario que tarda 6 s en recorrerlo todo. No simula las rampas ni el borne 01. Antes de confiar en una secuencia, pruébala con la máquina despejada.</p></div>';
+   +'<p class="muted">Es un modelo para entender la secuencia. Sigue las reglas de condiciones del manual, con un portón imaginario que tarda 6 s en recorrerlo todo. No simula las rampas. Con el borne 01 abierto el variador para; al cerrarlo, con la marcha puesta y <code>t064</code> en 1, vuelve a arrancar y la secuencia empieza en el paso 0: así lo describe el manual, compruébalo en banco. Se supone que, con el variador detenido, K1 y K2 quedan en reposo. Antes de confiar en una secuencia, pruébala con la máquina despejada.</p></div>';
 }
 function gtPaint(){
   const box=$('gtBox');if(!box)return;const q=gtQ(),n=GT.step,hz=GT.hz[n];
-  box.dataset.step=n;box.dataset.pos=GT.pos.toFixed(1);box.dataset.dir=q.dir;box.dataset.out=q.out?'1':'0';box.dataset.in1=GT.in1?'1':'0';box.dataset.in2=GT.in2?'1':'0';
+  box.dataset.step=n;box.dataset.pos=GT.pos.toFixed(1);box.dataset.dir=q.dir;box.dataset.out=q.out?'1':'0';box.dataset.in1=GT.in1?'1':'0';box.dataset.in2=GT.in2?'1':'0';box.dataset.run=GT.run?'1':'0';
   $('gtGate').style.left='calc((100% - 30px) * '+(GT.pos/100).toFixed(4)+')';
   $('gtTrack').dataset.dir=q.dir;
-  const lcd='<p class="sim-k">Paso '+n+' <span>'+stepPar(n).logic+' = '+GT.codes[n]+'</span></p><p>'+esc(GT.names[n])+'</p>'
+  const ins='<p>PB1: <b>'+(GT.in1?'pulsado':'suelto')+'</b> · Logic In 2: <b>'+(GT.in2?'cerrada':'abierta')+'</b></p>';
+  const lcd=GT.run?'<p class="sim-k">Paso '+n+' <span>'+stepPar(n).logic+' = '+GT.codes[n]+'</span></p><p>'+esc(GT.names[n])+'</p>'
    +'<p>Motor: <b>'+(q.dir===2?'parado':(q.dir===1?'reversa':'adelante')+' a '+(typeof hz==='number'?hz.toFixed(0):'?')+' Hz')+'</b>'+(q.dir===0?', hacia LS-A':q.dir===1?', hacia LS-B':'')+'</p>'
-   +'<p>Relés: <b>'+(q.out?'accionados':'en reposo')+'</b>. Logic In 2 lee <b>'+(q.out?'LS-B':'LS-A')+'</b>.</p>'
-   +'<p>PB1: <b>'+(GT.in1?'pulsado':'suelto')+'</b> · Logic In 2: <b>'+(GT.in2?'cerrada':'abierta')+'</b></p>',lg=GT.log.map(function(x){return'<li>'+esc(x)+'</li>';}).join('');
+   +'<p>K1 y K2: <b>'+(q.out?'accionados':'en reposo')+'</b>. Logic In 2 lee <b>'+(q.out?'LS-B':'LS-A')+'</b>.</p>'+ins
+   :'<p class="sim-k">Detenido <span>'+(GT.s01?'fin del programa':'borne 01 abierto')+'</span></p><p>'+(GT.s01?'La secuencia terminó. Energiza de nuevo para repetirla.':'El variador para por inercia y la secuencia no corre.')+'</p><p>Motor: <b>parado</b></p><p>K1 y K2: <b>en reposo</b>. Logic In 2 lee <b>LS-A</b>.</p>'+ins,
+   lg=GT.log.map(function(x){return'<li>'+esc(x)+'</li>';}).join('');
   if(box.dataset.lcd!==lcd){box.dataset.lcd=lcd;$('gtLcd').innerHTML=lcd;}
   if(box.dataset.lg!==lg){box.dataset.lg=lg;$('gtLog').innerHTML=lg;}
+  if(GT.spec)wirePaint($('gtWire'),GT.spec,gtStates());
+  const chip=function(id,on,a,b){const el=$(id);if(!el)return;el.setAttribute('aria-pressed',String(on));const t=on?b:a;if(el.textContent!==t)el.textContent=t;};
+  chip('gtHold',GT.hold,'Mantener PB1 pulsado','PB1 mantenido: soltar');
+  chip('gtFa',GT.fa,'Abrir LS-A','LS-A abierto a mano: soltar');
+  chip('gtFb',GT.fb,'Abrir LS-B','LS-B abierto a mano: soltar');
+  chip('gtS01',!GT.s01,'Abrir el borne 01','Borne 01 abierto: cerrar');
   $('gtSpd').textContent='Reloj ×'+GT.spd;
 }
-ACTS.gtPb=function(){if(!GT.on)gtPower();GT.in1=true;GT.e1=true;GT.pb=0.6;gtLog('PB1 pulsado');gtEval();gtPaint();};
+ACTS.gtPb=function(){if(!GT.on)gtPower();if(GT.hold)return;GT.pb=0.6;gtLog('PB1 pulsado');gtEval();gtPaint();};
+ACTS.gtHold=function(){if(!GT.on)gtPower();GT.hold=!GT.hold;GT.pb=0;gtLog(GT.hold?'PB1 pulsado y mantenido':'PB1 suelto');gtEval();gtPaint();};
+/* Lo que se mueve a mano: un final de carrera que se abre, o la fotocelda del borne 01 */
+ACTS.gtDev=function(b,d){
+  if(!GT.on)gtPower();
+  if(d.k==='lsa')GT.fa=!GT.fa;
+  else if(d.k==='lsb')GT.fb=!GT.fb;
+  else if(d.k==='s01'){
+    GT.s01=!GT.s01;
+    if(!GT.s01){GT.run=false;gtLog('Borne 01 abierto: el variador para y la secuencia se detiene');}
+    else{GT.run=true;gtLog('Borne 01 cerrado: con la marcha puesta, el variador vuelve a arrancar');gtEnter(0,'');}
+  }else return;
+  gtEval();gtPaint();
+};
 ACTS.gtOn=function(){gtPower();};
 ACTS.gtPos=function(b,d){GT.pos=+d.v;gtPower();};
 ACTS.gtSpd=function(){GT.spd=GT.spd===1?3:1;gtPaint();};
+/* Desde la barra de arriba: va al simulador del portón, que es el ejemplo que lo trae */
+ACTS.apSim=function(){if(apCur().sim)return;const A=APPS.filter(function(x){return x.sim;})[0];if(!A)return;state.x.ap=A.id;save();rApPick();rApp();go('ap-sim');};
 SHOWN.aplicaciones=function(){if(apCur().sim&&$('gtBox')&&!GT.on)gtPower();};
 STARTS.push(function(){rApPick();rApp();});
 
