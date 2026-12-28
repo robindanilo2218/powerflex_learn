@@ -65,9 +65,20 @@ Está en StepLogic › Simulador. También hay un atajo en la portada.
 La secuencia corre sobre el dibujo del cableado.
 
 - Tocas un pulsador o un final de carrera en el dibujo y se cierra o se abre.
-- Los hilos con 24 V se pintan de verde.
+- Los hilos con tensión se pintan de verde.
 - La escalera marca el paso en curso y los contactos que se cumplen.
 - Ahí mismo se elige qué hay en cada entrada: pulsador, contacto abierto o contacto cerrado.
+
+---
+
+## El motor en el simulador
+
+Debajo de la pantalla una franja dice si el motor gira o está parado.
+
+- Da el sentido, la frecuencia y el voltaje aproximado en U, V y W.
+- En el dibujo, el motor gira cuando el variador le manda salida.
+- El voltaje sale en voltios si está escrito el de placa en Tu equipo. Si no, sale en porcentaje.
+- En el variador, la frecuencia real está en `b001` y el voltaje en `b004`.
 
 ---
 

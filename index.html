@@ -98,6 +98,16 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .wtap:hover{stroke:var(--muted);stroke-width:1.5}
 .wtap:focus{outline:none}.wtap:focus-visible{stroke:var(--d4);stroke-width:3}
 .wtap:active{fill:var(--ink);fill-opacity:.12}
+/* el motor del dibujo: gira cuando el variador le manda salida */
+.wmot .wm-c{fill:var(--bg)}.wmot[data-on] .wm-c{stroke:var(--ok);stroke-width:3}
+.wmot .wm-d{fill:var(--muted);stroke:none}.wmot[data-on] .wm-d{fill:var(--ok)}
+.wmot .wm-spin{transform-box:fill-box;transform-origin:center}
+.wmot[data-on] .wm-spin{animation:wspin var(--wsp,1.5s) linear infinite}
+.wmot[data-on][data-dir="1"] .wm-spin{animation-direction:reverse}
+.wmot .wm-arr{display:none;stroke:var(--ok);stroke-width:2.4}
+.wmot[data-on][data-dir="0"] .wm-f,.wmot[data-on][data-dir="1"] .wm-r{display:inline}
+@keyframes wspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wmot[data-on] .wm-spin{animation:none}}
 .mp{font:600 .84rem/1.35 var(--f-mono);white-space:nowrap}
 .mref{font:500 .84rem/1.4 var(--f-mono);color:var(--muted)}
 </style>
@@ -358,22 +368,27 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
 
 <style>
 .rung path.on{stroke:var(--ok);stroke-width:3}.rung .rt.on{fill:var(--ok)}
+.sim-mot{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:2px solid var(--line);border-left-width:10px;border-radius:10px;background:var(--surface)}
+.sim-mot b{font:700 1.4rem/1.1 var(--f-display);text-transform:uppercase}
+.sim-mot span{font:500 .92rem/1.3 var(--f-mono);color:var(--muted)}
+.sim-mot[data-on="1"]{border-color:var(--ok)}.sim-mot[data-on="1"] b{color:var(--ok)}
 .sim-how{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:.92rem;color:var(--muted)}
 .sim-how i{display:block;width:26px;height:0;border-top:3px solid var(--ok)}
 .sim-how i.pl{height:16px;border:1px solid var(--muted);border-radius:5px;background:var(--surface)}
 </style>
 <section id="sl-simulador" data-back="al simulador" aria-labelledby="h-sim">
   <h2 id="h-sim">Simulador</h2>
-  <p>Tu secuencia corriendo sobre el dibujo del cableado. Arráncala y toca cada contacto del dibujo para cerrarlo o abrirlo, como si movieras el pulsador o el final de carrera.</p>
+  <p>Tu secuencia corriendo sobre el dibujo del cableado. Arráncala y toca cada contacto del dibujo para cerrarlo o abrirlo, como si movieras el pulsador o el final de carrera. Debajo de la pantalla se ve si el motor gira, hacia dónde y con qué frecuencia.</p>
   <div class="sim">
     <div class="sim-lcd" id="simLcd" aria-live="polite"></div>
+    <p class="sim-mot" id="simMot" data-on="0" aria-live="polite"></p>
     <div class="row">
       <button type="button" class="btn" data-act="simGo">Arrancar</button>
       <button type="button" class="btn ghost" data-act="simStop">Parar</button>
       <button type="button" class="chip" data-act="simSpd" id="simSpd">Reloj ×5</button>
     </div>
     <div id="simWire"></div>
-    <p class="sim-how"><i></i><span>Hilo con 24 V</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>
+    <p class="sim-how"><i></i><span>Hilo con tensión</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>
     <p class="g">Tus señales: toca aquí o en el dibujo</p>
     <div class="opts" id="simIns"></div>
     <p class="g">El paso en curso, en escalera</p>
@@ -382,7 +397,7 @@ h1{font-size:clamp(2.7rem,11.5vw,4.4rem);text-transform:uppercase;letter-spacing
   </div>
   <details class="acc"><summary>Elegir qué hay conectado en cada entrada</summary><div id="simCfg" class="rows"></div></details>
   <p class="muted">Corre la secuencia de <a href="#sl-secuencia">Tu secuencia completa</a>: ahí se cambian los códigos, las frecuencias y los tiempos, y están los ejemplos.</p>
-  <p class="muted">El simulador sigue las reglas del manual: en los códigos 2 y 3 basta que la entrada pase de abierta a cerrada; en los demás se mira si está cerrada o abierta. Los relés siguen a la salida StepLogic del paso. Los tiempos corren con el reloj acelerado y no se simulan las rampas. Antes de confiar en una secuencia, pruébala en banco.</p>
+  <p class="muted">El simulador sigue las reglas del manual: en los códigos 2 y 3 basta que la entrada pase de abierta a cerrada; en los demás se mira si está cerrada o abierta. Los relés siguen a la salida StepLogic del paso. El motor aparece girando en cuanto el paso le manda frecuencia: no se simulan las rampas, y los tiempos corren con el reloj acelerado. El voltaje es una cuenta aproximada: sube con la frecuencia hasta la de placa. Sale en voltios si escribiste el voltaje de placa en <a href="#eq-motor">Tu equipo</a>, y si no, en porcentaje. En el variador, la frecuencia de salida se ve en <code>b001</code> y el voltaje en <code>b004</code>. Antes de confiar en una secuencia, pruébala en banco.</p>
 </section>
 
 <style>
@@ -3132,8 +3147,22 @@ function simTick(){
   if($('steplogic').hidden){simHalt('');simPaint();return;}
   const dt=0.1*SIM.spd;SIM.t+=dt;SIM.clock+=dt;simEval();simPaint();
 }
-/* El estado de cada aparato del dibujo: los que tocas tú y los relés, que siguen a la salida StepLogic */
-function simStates(){const out=simOut();return{'1':!!SIM.dv['1'],'2':!!SIM.dv['2'],a:!!SIM.dv.a,b:!!SIM.dv.b,k1:out,k2:!out,o_r1:out,o_r2:!out,o_o1:out,o_o2:out};}
+/* Lo que el variador le manda al motor en este instante: si hay salida, hacia dónde y a qué frecuencia.
+   El voltaje se estima proporcional a la frecuencia, con la placa escrita en Puesta en marcha o en Tu equipo. */
+function simMotor(){
+  const S=SIM;
+  if(!S.run||state.mode!=='vel'||S.step<0)return{on:false,dir:0,k:'Motor parado',t:'El variador está detenido: no hay voltaje ni frecuencia en U, V y W.',txt:'parado: sin salida'};
+  const s=state.seq[S.step],q=d4Vel(parse(s.code,'vel').v[0]),hz=numOk(s.hz,500);
+  if(q.dir===2)return{on:false,dir:0,k:'Motor parado',t:'El paso '+S.step+' no manda salida al motor.',txt:'sin salida en este paso'};
+  if(!hz)return{on:false,dir:q.dir,k:'Motor sin girar',t:'El paso '+S.step+' pide '+(hz===null?'una frecuencia que no es válida':'0.00 Hz')+': hay orden de marcha, pero el motor no gira.',txt:'0.00 Hz: no gira'};
+  /* el voltaje sube con la frecuencia hasta la de placa (60 Hz si no se ha escrito otra) y ahí se queda */
+  const o=ar(),vp=numOk(o.v,1000),fb=numOk(o.hz,500)||60,k=Math.min(hz,fb)/fb;
+  return{on:true,dir:q.dir,hz:hz,k:'Motor girando '+(q.dir===1?'en reversa':'hacia adelante'),
+    t:hz.toFixed(2)+' Hz y cerca '+(vp?'de '+(vp*k).toFixed(0)+' V':'del '+(k*100).toFixed(0)+' % del voltaje de placa')+' en U, V y W',
+    txt:hz.toFixed(2)+' Hz · '+(q.dir===1?'reversa':'adelante'),dur:Math.max(0.35,Math.min(6,60/hz)).toFixed(2)};
+}
+/* El estado de cada aparato del dibujo: los que tocas tú, los relés, que siguen a la salida StepLogic, y el motor */
+function simStates(){const out=simOut();return{'1':!!SIM.dv['1'],'2':!!SIM.dv['2'],a:!!SIM.dv.a,b:!!SIM.dv.b,k1:out,k2:!out,o_r1:out,o_r2:!out,o_o1:out,o_o2:out,mot:simMotor()};}
 function simChipTxt(k){
   const o=io(),kind=simKind(k),on=!!SIM.dv[k],named=k==='a'||k==='b'||!!liName(+k);
   if(kind==='pb')return simDevName(k)+(named?'':' · borne '+(k==='1'?o.l1:o.l2))+(on?' · pulsado':' · pulsar');
@@ -3156,12 +3185,15 @@ function simPaint(){
      +(usesT?'<div class="sim-bar"><i style="width:'+Math.min(100,T>0?S.t/T*100:100).toFixed(0)+'%"></i></div>':'');
   }else h='<p class="sim-k">Detenido</p><p>'+(S.end?esc(cap(S.end))+'.':'Pulsa Arrancar: equivale a la orden de marcha. La secuencia empieza en el paso 0.')+'</p>'+(o.l1||o.l2?ins:'');
   if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;}
+  /* el motor, bien a la vista: gira o no, hacia dónde y con qué frecuencia */
+  const mb=$('simMot');
+  if(mb){const M=simMotor(),mh='<b>'+esc(M.k)+'</b><span>'+esc(M.t)+'</span>';mb.hidden=pos;mb.dataset.on=M.on?'1':'0';mb.dataset.dir=String(M.dir);if(mb.dataset.h!==mh){mb.dataset.h=mh;mb.innerHTML=mh;}}
   /* el dibujo y los botones se crean solo cuando cambia lo que hay conectado; después se ponen al día sin redibujar, para no perder un toque */
   const wb=$('simWire'),cb=$('simIns'),st=simStates();
   if(wb&&cb){
     const sp=slWireSpec(true),sig=JSON.stringify(sp);
     if(sig!==S.sig){
-      S.sig=sig;S.spec=sp;sp.S=st;wb.innerHTML=sp.groups.length?wd(sp):'<p class="muted">Sin señales físicas: la secuencia solo avanza por tiempo.</p>';wirePaint(wb,sp,st);
+      S.sig=sig;S.spec=sp;sp.S=st;wb.innerHTML=wd(sp);wirePaint(wb,sp,st);
       cb.innerHTML=simDevs().map(function(k){return'<button type="button" class="opt plainsel" data-act="simDev" data-k="'+k+'" id="simIn'+(k==='b'?'B':k==='a'?'2':k)+'" aria-pressed="false"></button>';}).join('');
     }else if(S.spec)wirePaint(wb,S.spec,st);
     simDevs().forEach(function(k){const b=$('simIn'+(k==='b'?'B':k==='a'?'2':k));if(!b)return;const t=simChipTxt(k);if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',String(!!S.dv[k]));});
@@ -3221,7 +3253,8 @@ function slWireSpec(live){
   if(o.l1)says.push((liName(1)||'Logic In 1')+' entre el borne 11 y el borne '+o.l1);
   if(o.l2)says.push(mux?'al borne '+o.l2+' llegan dos ramas en paralelo desde el 11: el contacto cerrado del relé 2 (R5 y R6) en serie con '+liName('a')+', y el contacto abierto del relé 1 (R1 y R2) en serie con '+liName('b'):(liName(2)||'Logic In 2')+' entre el borne 11 y el borne '+o.l2);
   slOuts().forEach(function(k){if(!(mux&&(k==='r1'||k==='r2')))says.push('salida StepLogic por '+SL_SAL[k][0]+', bornes '+SL_SAL[k][1]);});
-  const sp={alt:'Cableado de tus señales: '+says.join('; ')+'.',groups:groups};if(live)sp.live=true;return sp;
+  if(live)groups.push({type:'motor',k:'mot',label:'Salida al motor'}); /* en el simulador, también lo que sale hacia el motor */
+  const sp={alt:'Cableado de tus señales: '+says.join('; ')+(live?'. Abajo, la salida U, V y W hacia el motor':'')+'.',groups:groups};if(live)sp.live=true;return sp;
 }
 function slWire(){const sp=slWireSpec(false);return sp.groups.length?'<p class="g">Así se cablea</p>'+wd(sp):'';}
 STARTS.push(function(){simDevReset();rIO();simPaint();});
@@ -3239,6 +3272,7 @@ function wireNodes(spec){
         if(!r.join||!node){node={id:id,rows:[]};N.push(node);}
         node.rows.push({id:id,devs:r.ser?r.ser:[r]});});
     }else if(g.type==='loop')N.push({id:'g'+gi,loop:g});
+    else if(g.type==='motor')N.push({id:'g'+gi,motor:g});
   });
   return N;
 }
@@ -3249,7 +3283,7 @@ function wireClosed(d,S){
 }
 function wireSVG(spec){
   const RH=54,GAP=14,WX=100,RX=318,SX=205,JX=116,S1=163,S2=264,live=!!spec.live,S0=spec.S||null;
-  let y=40;const P=[],T=[],cells=[],dots=[],shapes=[],HOT=[],DEV=[],TAP=[],PLATE=[];
+  let y=40;const P=[],T=[],cells=[],dots=[],shapes=[],HOT=[],DEV=[],TAP=[],PLATE=[],MOT=[];
   const tx=function(x,yy,s,cls,anchor){if(s)T.push('<text x="'+x+'" y="'+yy+'" class="'+cls+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+esc(s)+'</text>');};
   const cell=function(t,yy,hint,id,on){cells.push([t,yy,hint===undefined?(B_HINT[t]||''):hint,id||'',!!on]);};
   const hot=function(id,d,on){HOT.push('<path class="whot" data-seg="'+id+'"'+(on?' data-on="1"':'')+' d="'+d+'"/>');};
@@ -3314,11 +3348,25 @@ function wireSVG(spec){
       tx(LX,a+4,'carga','ws','middle');tx(LX,a-15,g.label,'wl','middle');tx(R2-16,mid+3,g.src||'fuente','ws','end');
       if(g.pol){tx(R2+14,mid-9,'+','wl');tx(R2+14,mid+15,'−','wl');}
       tx(LX,b+13,g.sub,'ws','middle');y=b;
+    }else if(g.type==='motor'){
+      /* la salida de potencia: U, V y W hasta el motor. En vivo, S[k] = {on, dir, txt, dur}: si hay salida, hacia dónde gira, lo que se lee debajo y cuánto tarda una vuelta del dibujo */
+      const a=y,b=y+27,c=y+54,cx=250,r=24,R=31,id='g'+gi,M=live&&S0&&g.k?S0[g.k]:null,on=!!(M&&M.on),ex=0.866*R,ey=0.5*R;
+      cell('U/T1',a,'al motor',live?id:'',on);cell('V/T2',b,'',live?id:'',on);cell('W/T3',c,'',live?id:'',on);
+      const ln='M'+WX+' '+a+'H190L'+(cx-21)+' '+(b-12)+'M'+WX+' '+b+'H'+(cx-r)+'M'+WX+' '+c+'H190L'+(cx-21)+' '+(b+12);
+      P.push(ln);if(live)hot(id,ln,on);
+      MOT.push('<g class="wmot" data-mot="'+id+'"'+(on?' data-on="1"':'')+' data-dir="'+(M&&M.dir===1?1:0)+'"'+(M&&M.dur?' style="--wsp:'+M.dur+'s"':'')+'>'
+       +'<circle class="wm-c" cx="'+cx+'" cy="'+b+'" r="'+r+'"/>'
+       +'<g class="wm-spin"><circle cx="'+cx+'" cy="'+b+'" r="20" stroke="none"/><circle class="wm-d" cx="'+cx+'" cy="'+(b-16)+'" r="3.4"/></g>'
+       +'<path class="wm-arr wm-f" d="M'+(cx-ex).toFixed(1)+' '+(b-ey)+'A'+R+' '+R+' 0 0 1 '+(cx+ex).toFixed(1)+' '+(b-ey)+'m0 -7l0 7l-6 -3.5"/>'
+       +'<path class="wm-arr wm-r" d="M'+(cx+ex).toFixed(1)+' '+(b-ey)+'A'+R+' '+R+' 0 0 0 '+(cx-ex).toFixed(1)+' '+(b-ey)+'m0 -7l0 7l6 -3.5"/></g>');
+      tx(cx,b+4,'M','wl','middle');tx(SX,a-15,g.label||'Salida al motor','wl','middle');
+      T.push('<text x="'+cx+'" y="'+(c+22)+'" text-anchor="middle" class="ws" data-mt="'+id+'">'+esc(M&&M.txt||'')+'</text>');
+      y=c+14;
     }
   });
   const H=y+30;
   let s='<svg viewBox="0 0 340 '+H+'" role="'+(live?'group':'img')+'" aria-label="'+esc(spec.alt||'Dibujo del cableado')+'"><rect x="6" y="4" width="94" height="'+(H-8)+'" rx="8" class="wb"/><text x="14" y="18" class="wt">VARIADOR</text>'+PLATE.join('');
-  s+='<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+P.join('')+'"/>'+shapes.join('')+(live?'<g class="whots">'+HOT.join('')+'</g>'+DEV.join(''):'')+'</g>';
+  s+='<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+P.join('')+'"/>'+shapes.join('')+(live?'<g class="whots">'+HOT.join('')+'</g>'+DEV.join(''):'')+MOT.join('')+'</g>';
   dots.forEach(function(d){s+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="'+(d[2]||2.6)+'" class="wdot"/>';});
   cells.forEach(function(c){const at=c[3]?' data-cell="'+c[3]+'"':'',on=c[4]?' data-on="1"':'';s+='<rect x="62" y="'+(c[1]-11)+'" width="38" height="22" rx="3" class="wc"'+at+on+'/><text x="81" y="'+(c[1]+4)+'" text-anchor="middle" class="wn"'+at+on+'>'+esc(c[0])+'</text>'+(c[2]?'<text x="12" y="'+(c[1]+3)+'" class="wh">'+esc(c[2])+'</text>':'');});
   return s+T.join('')+TAP.join('')+'</svg>';
@@ -3329,6 +3377,13 @@ function wirePaint(box,spec,S){
   const set=function(sel,on){box.querySelectorAll(sel).forEach(function(el){if(on)el.setAttribute('data-on','1');else el.removeAttribute('data-on');});};
   wireNodes(spec).forEach(function(n){
     if(n.loop){const on=!!(S&&n.loop.k&&S[n.loop.k]);set('[data-seg="'+n.id+'"]',on);set('[data-load="'+n.id+'"]',on);return;}
+    if(n.motor){
+      const M=S&&n.motor.k?S[n.motor.k]:null,on=!!(M&&M.on),g=box.querySelector('[data-mot="'+n.id+'"]'),t=box.querySelector('[data-mt="'+n.id+'"]');
+      set('[data-seg="'+n.id+'"]',on);set('[data-cell="'+n.id+'"]',on);
+      if(g){if(on)g.setAttribute('data-on','1');else g.removeAttribute('data-on');g.setAttribute('data-dir',M&&M.dir===1?'1':'0');const d=M&&M.dur?M.dur+'s':'';if(g.style.getPropertyValue('--wsp')!==d)g.style.setProperty('--wsp',d);}
+      if(t){const s=M&&M.txt||'';if(t.textContent!==s)t.textContent=s;}
+      return;
+    }
     const br=n.rows.map(function(r){return r.devs.map(function(d){return wireClosed(d,S);});});
     const nodeHot=br.some(function(c){return c.every(Boolean);});
     n.rows.forEach(function(r,i){const c=br[i],last=c.length-1;
@@ -5000,7 +5055,7 @@ const APPS=[
    {t:'06',hint:'In 2',ser:[{kind:'nc',k:'k2',label:'K2 · Relay 2',sub:'R5 – R6'},{kind:'nc',k:'lsa',label:'LS-A',sub:'cables 1 y 2',tap:tp('gtDev','lsa','LS-A: tocar para abrirlo a mano o soltarlo')}]},
    {join:true,ser:[{kind:'no',k:'k1',label:'K1 · Relay 1',sub:'R1 – R2'},{kind:'nc',k:'lsb',label:'LS-B',sub:'cables 4 y 3',tap:tp('gtDev','lsb','LS-B: tocar para abrirlo a mano o soltarlo')}]}
   ]}]};
-  if(live)sp.live=true;return sp;}},
+  if(live){sp.live=true;sp.groups.push({type:'motor',k:'mot',label:'Salida al motor M1'});}return sp;}},
 {id:'pulsadores',nom:'Marcha y paro con pulsadores, velocidad con potenciómetro',corto:'Pulsadores y potenciómetro',tipo:'Mando por bornes, 3 hilos',
  que:'Un pulsador arranca, otro para y un potenciómetro en la puerta del tablero da la velocidad. El motor sigue en marcha al soltar el pulsador de arranque.',
  como:['El pulsador de paro es de contacto cerrado y va en el borne 01, en lugar del puente de fábrica.','El potenciómetro se alimenta del propio variador: extremos en los bornes 12 y 14, y el cursor en el 13.'],
@@ -5236,20 +5291,24 @@ function gtPower(){
   gtEnter(0,'');gtEval();gtPaint();GT.timer=setInterval(gtTick,100);
 }
 /* Cómo está cada aparato del dibujo */
-function gtStates(){const out=gtQ().out;return{s01:GT.s01,pb:GT.in1,k2:!out,lsa:GT.a,k1:out,lsb:GT.b};}
+function gtStates(){
+  const q=gtQ(),out=q.out,hz=GT.hz[GT.step],on=q.dir!==2&&typeof hz==='number'&&hz>0;
+  return{s01:GT.s01,pb:GT.in1,k2:!out,lsa:GT.a,k1:out,lsb:GT.b,
+    mot:{on:on,dir:q.dir===1?1:0,txt:on?hz.toFixed(0)+' Hz · '+(q.dir===1?'reversa, a LS-B':'adelante, a LS-A'):GT.run?'parado: sin salida en este paso':'parado: variador detenido',dur:on?Math.max(0.35,Math.min(6,60/hz)).toFixed(2):''}};
+}
 function gtInit(A,D){
   GT.codes=rvCodes(D.V,'vel');GT.names=A.pasos;GT.hz=[0,1,2,3,4,5,6,7].map(function(i){return D.V['A'+(410+i)];});
-  GT.pos=50;GT.spd=1;GT.spec=A.wire(true);GT.spec.S={s01:true,pb:false,k2:true,lsa:true,k1:false,lsb:true};
+  GT.pos=50;GT.spd=1;GT.spec=A.wire(true);GT.spec.S={s01:true,pb:false,k2:true,lsa:true,k1:false,lsb:true,mot:{on:false,dir:0,txt:'parado',dur:''}};
   const w=$('gtWire');if(w){w.innerHTML=wd(GT.spec);wirePaint(w,GT.spec,GT.spec.S);}
   gtPower();
 }
 function gtHTML(){
-  return'<h3 id="ap-sim" style="scroll-margin-top:58px">Simulador</h3><p>Es el plano, funcionando. Pulsa PB1 y mira por dónde camina la secuencia: el portón se mueve solo y abre el final de carrera al llegar. En el dibujo puedes tocar PB1, LS-A, LS-B y la fotocelda del borne 01.</p>'
+  return'<h3 id="ap-sim" style="scroll-margin-top:58px">Simulador</h3><p>Es el plano, funcionando. Pulsa PB1 y mira por dónde camina la secuencia: el portón se mueve solo y abre el final de carrera al llegar. En el dibujo puedes tocar PB1, LS-A, LS-B y la fotocelda del borne 01. Abajo del dibujo se ve si el motor recibe salida y hacia dónde gira.</p>'
    +'<div class="sim" id="gtBox"><div class="gt-track" id="gtTrack"><span>LS-B</span><div class="gt-rail"><i id="gtGate"></i></div><span>LS-A</span></div>'
    +'<div class="sim-lcd" id="gtLcd" aria-live="polite"></div>'
    +'<div class="row"><button type="button" class="btn" data-act="gtPb">Pulsar PB1</button><button type="button" class="btn ghost" data-act="gtOn">Energizar de nuevo</button><button type="button" class="chip" data-act="gtSpd" id="gtSpd">Reloj ×1</button></div>'
    +'<div id="gtWire"></div>'
-   +'<p class="sim-how"><i></i><span>Hilo con 24 V</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>'
+   +'<p class="sim-how"><i></i><span>Hilo con tensión</span><i class="pl"></i><span>Aparato que puedes tocar</span></p>'
    +'<p class="g">También a mano</p><div class="opts">'
    +'<button type="button" class="opt plainsel" data-act="gtHold" id="gtHold" aria-pressed="false">Mantener PB1 pulsado</button>'
    +'<button type="button" class="opt plainsel" data-act="gtDev" data-k="lsa" id="gtFa" aria-pressed="false">Abrir LS-A</button>'
