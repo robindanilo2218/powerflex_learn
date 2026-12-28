@@ -13,13 +13,33 @@ Todo está en un solo archivo: `index.html`.
 - **Teclado:** las teclas, la pantalla y la rutina para cambiar un parámetro.
 - **Puesta en marcha:** preguntas que arman la lista de parámetros y dibujan el cableado de control.
 - **Bornes:** la regleta, 2 y 3 hilos, entradas, salidas y analógicas, con sus dibujos.
-- **Parámetros:** los 509, con buscador, valor de fábrica, rango, opciones y página del manual.
+- **Parámetros:** los 509, con buscador, valor de fábrica, rango, opciones y página del manual. Trae el revisor de valores.
 - **Fallas:** los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.
 - **StepLogic:** secuencias con L180 a L187, con escalera, simulador, temporizador y contador.
 - **PID:** preguntas que arman el lazo, consigna en porcentaje y cómo afinarlo.
 - **Posición:** encoder, cuentas por unidad, modos y home.
 - **Red:** dirección IP desde el teclado, Modbus RTU, palabra de mando y de estado.
 - **Glosario.**
+
+---
+
+## Revisar valores
+
+Está en Parámetros › Revisar valores.
+
+Escribes un parámetro por línea, por ejemplo `P046 = 2`.
+
+La guía dice si el variador acepta ese valor, qué significa y si se contradice con los demás.
+
+---
+
+## Qué quiere decir «válido»
+
+Que el variador acepta ese valor.
+
+No dice que sea el que tu máquina necesita.
+
+Los límites que dependen del modelo del variador, como las corrientes, no se pueden comprobar.
 
 ---
 

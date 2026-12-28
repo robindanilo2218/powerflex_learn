@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PowerFlex 525: guía para programarlo</title>
-<meta name="claude:search" content="Guía de estudio en español para programar el variador PowerFlex 525 desde su teclado. Tiene módulos de teclado, puesta en marcha con preguntas que arman la lista de parámetros y dibujan el cableado, bornes de control, buscador de los 509 parámetros, buscador de fallos F, secuencias StepLogic con escalera y simulador, PID, posicionamiento, red Modbus y EtherNet/IP y glosario. Parece una ficha técnica con una pantalla oscura de variador; funciona como manual de bolsillo o chuleta del variador.">
+<meta name="claude:search" content="Guía de estudio en español para programar el variador PowerFlex 525 desde su teclado. Tiene módulos de teclado, puesta en marcha con preguntas que arman la lista de parámetros y dibujan el cableado, bornes de control, buscador de los 509 parámetros con revisor que dice si un valor es válido y qué significa, buscador de fallos F, secuencias StepLogic con escalera y simulador, PID, posicionamiento, red Modbus y EtherNet/IP y glosario. Parece una ficha técnica con una pantalla oscura de variador; funciona como manual de bolsillo o chuleta del variador.">
 <style>
 :root{/* Plan: ficha de tablero en una columna de 720px. Pantalla oscura de variador como pieza central. Cada dígito del código lleva un color fijo en toda la página. */
 --bg:#ECEFEA;--surface:#FAFBF8;--ink:#16201C;--muted:#55625C;--line:#C5CDC6;--d4:#1F4FB8;--d3:#A0256F;--d2:#9C4A06;--d1:#0A6F5C;--on-d:#FFFFFF;--ok:#1B7F3B;--warn:#8A5200;--err:#B3261E;
@@ -112,7 +112,7 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:var(--d4)}
     <li><a class="mcard" style="--c:var(--d4)" href="#teclado"><b>Teclado</b><span>Las teclas, la pantalla y cómo se cambia un parámetro.</span><i>1</i></a></li>
     <li><a class="mcard" style="--c:var(--d1)" href="#arranque"><b>Puesta en marcha</b><span>Contestas unas preguntas y sale la lista de parámetros con el cableado dibujado.</span><i>2</i></a></li>
     <li><a class="mcard" style="--c:var(--d2)" href="#bornes"><b>Bornes</b><span>Qué hace cada borne, cómo se cablea y todas las funciones de entradas y salidas.</span><i>3</i></a></li>
-    <li><a class="mcard" style="--c:var(--d3)" href="#parametros"><b>Parámetros</b><span>Los 509, con buscador, valor de fábrica, rango, opciones y página del manual.</span><i>4</i></a></li>
+    <li><a class="mcard" style="--c:var(--d3)" href="#parametros"><b>Parámetros</b><span>Los 509 con buscador, y un revisor: escribes valores y te dice si son válidos y qué significan.</span><i>4</i></a></li>
     <li><a class="mcard" style="--c:var(--err)" href="#fallas"><b>Fallas</b><span>Los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.</span><i>5</i></a></li>
     <li><a class="mcard" style="--c:var(--d4)" href="#steplogic"><b>StepLogic</b><span>Secuencias de hasta ocho pasos con L180 a L187, con escalera, simulador, temporizador y contador.</span><i>6</i></a></li>
     <li><a class="mcard" style="--c:var(--d1)" href="#pid"><b>PID</b><span>Mantener presión, nivel o caudal con el lazo que trae el variador.</span><i>7</i></a></li>
@@ -1124,7 +1124,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
 </header>
 <p class="mref" data-mp="79" data-to="163"></p>
 <nav class="nav" aria-label="Secciones de Parámetros">
-  <a href="#inicio" class="home">Inicio</a><a href="#pa-buscar">Buscar</a><a href="#pa-grupos">Grupos</a><a href="#pa-leer">Cómo leerlos</a>
+  <a href="#inicio" class="home">Inicio</a><a href="#pa-buscar">Buscar</a><a href="#pa-revisar">Revisar valores</a><a href="#pa-grupos">Grupos</a><a href="#pa-leer">Cómo leerlos</a>
 </nav>
 
 <section id="pa-buscar" data-back="al buscador de parámetros" aria-labelledby="h-pa-buscar">
@@ -1153,6 +1153,35 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   </div>
   <p class="count" id="paCount" aria-live="polite"></p>
   <div class="prs" id="paOut"></div>
+</section>
+
+<style>
+#rvIn{width:100%;min-height:11rem;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--surface);font:600 1.05rem/1.5 var(--f-mono);resize:vertical}
+.rv.ok{border-left:6px solid var(--ok)}.rv.bad{border-left:6px solid var(--err)}.rv.q,.rv.nv{border-left:6px solid var(--warn)}.rv.ro{border-left:6px solid var(--line)}
+.tg-ok{color:var(--ok);border-color:var(--ok)}.tg-bad{color:var(--err);border-color:var(--err)}.tg-q,.tg-nv{color:var(--warn);border-color:var(--warn)}
+.rvc{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.rvc li{padding:8px 12px;border-left:5px solid var(--line);background:var(--surface);border-radius:0 8px 8px 0}
+.rvc li.ok{border-left-color:var(--ok)}.rvc li.bad{border-left-color:var(--err)}.rvc li.warn{border-left-color:var(--warn)}
+.rvc li.bad::before{content:"Problema: ";font-weight:700}.rvc li.warn::before{content:"Ojo: ";font-weight:700}.rvc li.ok::before{content:"Bien: ";font-weight:700}
+</style>
+<section id="pa-revisar" data-back="al revisor de valores" aria-labelledby="h-pa-revisar">
+  <h2 id="h-pa-revisar">Revisar valores</h2>
+  <p>Escribe un parámetro por línea, con su valor. La guía dice si el variador acepta ese valor, qué significa y si algo se contradice con lo demás.</p>
+  <p>Sirve para repasar una lista antes de meterla. También para entender un variador que ya está programado: el grupo <b>M</b> del teclado muestra solo lo que alguien cambió.</p>
+  <label for="rvIn" class="g">Un parámetro por línea</label>
+  <textarea id="rvIn" data-inp="rvIn" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="P046 = 2&#10;t062 = 48&#10;L180 = 00F1"></textarea>
+  <div class="row">
+    <button type="button" class="btn ghost" data-act="rvEj">Ver un ejemplo con errores</button>
+    <button type="button" class="btn ghost" data-act="rvAr">Traer mi Puesta en marcha</button>
+    <button type="button" class="btn ghost" data-act="rvSl">Traer mi StepLogic</button>
+    <button type="button" class="btn ghost" data-act="rvClear">Borrar</button>
+  </div>
+  <p class="muted">Vale escribir <code>P046 = 2</code>, <code>p46 2</code> o <code>46: 2</code>. Los códigos de StepLogic van con sus cuatro caracteres, como <code>L180 = 00F1</code>. Un fallo se escribe solo: <code>F013</code>.</p>
+  <p class="count" id="rvSum" aria-live="polite"></p>
+  <div id="rvCross" class="rows"></div>
+  <div class="prs" id="rvOut"></div>
+  <p class="regla" style="--c:var(--d2)"><b>«Válido» quiere decir que el variador acepta ese valor.</b> No dice que sea el que tu máquina necesita: eso lo decides tú con la placa del motor y la aplicación.</p>
+  <p class="muted">Lo que el revisor no puede ver: los límites que dependen del tamaño del variador, como corrientes y voltajes, y las opciones que solo existen en ciertas versiones de firmware. Los niveles de las salidas (<code>t070</code>, <code>t073</code>, <code>t077</code>, <code>t082</code>) solo se comprueban contra su rango general.</p>
 </section>
 
 <section id="pa-grupos" data-back="a los grupos de parámetros" aria-labelledby="h-pa-grupos">
@@ -3522,6 +3551,283 @@ function rQuick(q){
 INPUTS.inQ=function(t){rQuick(t.value);};
 STARTS.push(function(){rParams();rFaults();});
 
+/* ===== 32-revisar.js ===== */
+/* Revisor de valores: se escriben parámetros con su valor y dice si el variador acepta cada uno, qué significa y si el conjunto se contradice */
+const PBY={};PARAMS.forEach(function(p){PBY[+p[0].slice(1)]=p;});
+const TIN=['t062','t063','t065','t066','t067','t068'],TOUT=['t069','t072','t076','t081'];
+const BORNE_DE={t062:'02',t063:'03',t065:'05',t066:'06',t067:'07',t068:'08'};
+const SOLO_UNA=[11,19,20,24,25,29,40]; /* funciones de entrada que solo pueden ir en un borne */
+const OPT_MEAN={};
+function om(codes,map){codes.split(' ').forEach(function(c){OPT_MEAN[c]=map;});}
+om('P039',{0:'V/Hz: proporción fija entre voltaje y frecuencia. El más simple.',1:'SVC: control vectorial sin sensor. Da buen par a baja velocidad.',2:'Economizar: como SVC, bajando el voltaje con poca carga para ahorrar energía.',3:'Vector: control vectorial de voltaje, sin control de par. El manual lo recomienda con encoder.',4:'Para motor de imanes permanentes. Pide firmware 5 o posterior.',5:'Para motor de reluctancia síncrono. Pide firmware 7 o posterior.'});
+om('P040',{0:'En reposo: no hay autoajuste pendiente.',1:'Autoajuste sin giro: mide el motor quieto. Empieza al dar la marcha, antes de 30 s.',2:'Autoajuste con giro: el motor se mueve. Empieza al dar la marcha, antes de 30 s. El manual recomienda desacoplarlo de la carga.'});
+om('P045',{0:'Paro en rampa. La orden de paro también borra el fallo.',1:'Paro por inercia. La orden de paro también borra el fallo.',2:'Paro con freno de CC. La orden de paro también borra el fallo.',3:'Freno de CC que se corta solo. La orden de paro también borra el fallo.',4:'Paro en rampa.',5:'Paro por inercia.',6:'Paro con freno de CC.',7:'Freno de CC que se corta solo.',8:'Rampa con mando de freno electromecánico. La orden de paro también borra el fallo.',9:'Rampa con mando de freno electromecánico.',10:'PointStop: para siempre a la misma distancia. La orden de paro también borra el fallo.',11:'PointStop: para siempre a la misma distancia.'});
+om('P046 P048 P050',{1:'La marcha la da el teclado del variador.',2:'La marcha la dan los bornes 02 y 03, en 2 o en 3 hilos.',3:'La marcha llega por el puerto RS-485: Modbus o DSI.',4:'La marcha llega por la tarjeta de red opcional.',5:'La marcha llega por EtherNet/IP.'});
+om('P047 P049 P051',{1:'Potenciómetro del teclado.',2:'Frecuencia puesta con las flechas del teclado, A426.',3:'Llega por el puerto RS-485: Modbus o DSI.',4:'Llega por la tarjeta de red opcional.',5:'Entrada de 0 a 10 V, borne 13.',6:'Entrada de 4 a 20 mA, borne 15.',7:'Frecuencias fijas de A410 a A425, elegidas con bornes.',8:'El producto de las dos entradas analógicas.',9:'MOP: sube y baja con dos entradas, A427.',10:'Tren de pulsos por el borne 07.',11:'La decide el lazo PID 1.',12:'La decide el lazo PID 2.',13:'Secuencia StepLogic de velocidad.',14:'La da el encoder.',15:'Llega por EtherNet/IP.',16:'Posicionamiento con encoder.'});
+om('P053',{0:'En reposo: no restablece nada.',1:'Restablece los parámetros, menos el grupo propio, el idioma y las comunicaciones.',2:'Deja todo como salió de fábrica.',3:'Restablece solo los que dependen de la potencia: datos de placa del motor, límites de corriente y curva de refuerzo.',4:'Reinicia el módulo sin tocar los parámetros.'});
+om('t064',{0:'Por flanco: tras un paro hay que abrir y volver a cerrar el contacto de marcha.',1:'Por nivel: arranca solo al quitarse el paro, si la marcha sigue puesta.',2:'Por flanco rápido: responde en unos 10 ms.',3:'Momentáneo: un pulso arranca y el borne 01 para.'});
+om('t075',{0:'Las dos salidas opto normalmente abiertas.',1:'Opto 1 normalmente cerrada y opto 2 abierta.',2:'Opto 1 abierta y opto 2 normalmente cerrada.',3:'Las dos normalmente cerradas.'});
+om('t093',{0:'Entrada de 0 a 10 V normal.',1:'Entrada bipolar de ±10 V: el signo decide el sentido de giro.'});
+om('t094 t097',{0:'No vigila la señal.',1:'Marca el fallo F029.',2:'Para el motor.',3:'Sigue, con referencia cero.',4:'Sigue, a la frecuencia mínima.',5:'Sigue, a la frecuencia máxima.',6:'Sigue, con la frecuencia del teclado A426.',7:'Sigue, con la frecuencia del MOP A427.',8:'Sigue con el último valor que tenía.'});
+om('t100',{0:'Dormir y despertar apagado.',1:'Vigila la entrada de 0 a 10 V.',2:'Vigila la entrada de 4 a 20 mA.',3:'Vigila la frecuencia pedida.'});
+om('t105',{0:'Marca fallo al abrirse las entradas de seguridad.',1:'No marca fallo.'});
+om('A437',{0:'Sin resistencia de frenado.',1:'Resistencia estándar, protegida para un ciclo de 5%.',2:'Sin protección: ciclo de hasta 100%.'});
+om('A458 A470',{0:'Modo exclusivo: el PID da toda la frecuencia.'});
+om('A459 A471',{0:'Consigna fija, la de A464 o A476.',1:'Potenciómetro del teclado.',2:'Flechas del teclado.',3:'Llega por RS-485.',4:'Llega por la tarjeta de red opcional.',5:'Entrada de 0 a 10 V, borne 13.',6:'Entrada de 4 a 20 mA, borne 15.',7:'Frecuencias fijas.',8:'El producto de las dos entradas analógicas.',9:'MOP.',10:'Tren de pulsos.',11:'StepLogic.',12:'Encoder.',13:'Llega por EtherNet/IP.'});
+om('A460 A472',{0:'Entrada de 0 a 10 V, borne 13.',1:'Entrada de 4 a 20 mA, borne 15.',2:'Llega por RS-485.',3:'Llega por la tarjeta de red opcional.',4:'Tren de pulsos.',5:'Encoder.',6:'Llega por EtherNet/IP.'});
+om('A467 A479',{0:'Normal: al subir la velocidad, la medida sube.',1:'Invertido: al subir la velocidad, la medida baja.'});
+om('A535',{0:'Sin encoder.',1:'Tren de pulsos por el borne 07.',2:'Encoder de un canal.',3:'Un canal, vigilando que no se pierda.',4:'Cuadratura: dos canales, con sentido.',5:'Cuadratura, vigilando que no se pierda.'});
+om('A544',{0:'Reversa permitida.',1:'Reversa bloqueada.'});
+om('A545',{0:'Sin arranque al vuelo.',1:'Engancha un motor que ya viene girando.'});
+om('A548',{0:'Si falla la alimentación, marca fallo y el motor queda libre.',1:'Si falla la alimentación, desacelera para sostener el bus.'});
+om('A550',{0:'Regulador de bus apagado.',1:'Regulador de bus encendido: alarga el frenado para no disparar.'});
+om('A551',{0:'En reposo.',1:'Borra el fallo activo.',2:'Borra el fallo activo y todo el historial.'});
+om('A553',{0:'Bloquea todos los parámetros.',1:'Bloquea solo el teclado.',2:'Bloquea y oculta todo menos el grupo propio.',3:'Bloquea y oculta en el teclado todo menos el grupo propio.'});
+om('A558',{0:'Por tiempo: recorre los pasos sin usar los códigos.',1:'Por entradas: las de frecuencia fija eligen el paso.',2:'StepLogic, empezando en el paso 0.',3:'StepLogic, y las entradas eligen el paso de arranque.',4:'StepLogic, retomando el paso donde quedó.'});
+om('A561',{0:'Al encender, la posición vuelve a cero.',1:'La posición se conserva al apagar.'});
+om('A563',{0:'Busca home hacia adelante.',1:'Busca home en reversa.'});
+om('C121',{0:'Lo que se escribe por red queda en memoria permanente.',1:'Lo que se escribe por red queda solo en RAM.'});
+om('C122',{0:'Palabras de mando y estado de velocidad.',1:'Palabras de mando y estado de posición.'});
+om('C123',{0:'1200 baudios.',1:'2400 baudios.',2:'4800 baudios.',3:'9600 baudios.',4:'19,200 baudios.',5:'38,400 baudios.'});
+om('C125',{0:'Si se pierde la red RS-485, marca fallo.',1:'Si se pierde, paro por inercia.',2:'Si se pierde, para como diga P045.',3:'Si se pierde, sigue como iba.'});
+om('C128',{1:'La dirección IP sale de los parámetros C129 a C140.',2:'La dirección IP la da un servidor BOOTP.'});
+om('C143 C144',{0:'Marca fallo.',1:'Para el motor.',2:'Pone en cero la referencia y los DataLinks.',3:'Mantiene los últimos datos recibidos.',4:'Usa los datos de C145 a C150.'});
+/* Lecturas que se muestran como dígitos de 1 o 0, de derecha a izquierda */
+const BITS={b006:['en marcha','hacia adelante','acelerando','desacelerando','seguridad activa'],b013:['borne 01 cerrado','borne 02 cerrado','borne 03 cerrado','transistor de frenado activo'],b014:['borne 05 cerrado','borne 06 cerrado','borne 07 cerrado','borne 08 cerrado'],d387:['sentido positivo','en posición','en home','home hecho desde el encendido'],A560:['sensor de home','buscar home','retener paso','redefinir posición','sincronía','deshabilitar traverse','Logic In 1','Logic In 2']};
+const B012_A=['','el teclado','los bornes','el puerto RS-485','la tarjeta de red opcional','EtherNet/IP'];
+const B012_F=['otra fuente','el potenciómetro del teclado','las flechas del teclado','el puerto RS-485','la tarjeta de red opcional','la entrada de 0 a 10 V','la entrada de 4 a 20 mA','una frecuencia fija','el producto de las analógicas','el MOP','el tren de pulsos','el PID 1','el PID 2','StepLogic','el encoder','EtherNet/IP','posicionamiento'];
+function rvNum(s){
+  const m=/^(-?[\d.,]+)([a-zA-Zµ°%\/]*)$/.exec(String(s).replace(/\s+/g,''));if(!m)return null;let n=m[1];
+  if(/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(n))n=n.replace(/,/g,'');else n=n.replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(n))return null;
+  return{v:Number(n),dec:(n.split('.')[1]||'').length,unit:m[2]};
+}
+function rvClean(s){return Number(String(s).replace(/,/g,''));}
+function rvRange(p,ctx){
+  const r=p[4]||'';let m;
+  if((m=/^(-?[\d.,]+) a (-?[\d.,]+)( ?[%A-Za-zµ°\/]+)?$/.exec(r)))return{min:rvClean(m[1]),max:rvClean(m[2]),unit:(m[3]||'').trim()};
+  if((m=/^(-?[\d.,]+) a la frecuencia máxima P044$/.exec(r)))return{min:rvClean(m[1]),max:ctx.P044,unit:'Hz',maxTxt:'la frecuencia máxima P044'};
+  if((m=/^(-?[\d.,]+) a (.+)$/.exec(r)))return{min:rvClean(m[1]),max:null,rel:m[2]};
+  if(p[0]==='P031')return{min:10,max:null,rel:'el voltaje nominal del variador'};
+  return null;
+}
+function rvResDec(p){const m=/^(1|0\.(\d*1))(?![\d.])/.exec(p[5]||'');return m?(m[2]||'').length:null;}
+function rvUnit(p){const m=/^[\d.]+\s*([A-Za-zµ°%]+)\s*$/.exec(p[5]||'');return m?m[1]:'';}
+function rvDef(p){
+  const d=p[3],o=p[7];if(d===''||d===null)return'';
+  if(o.length&&typeof d==='number'){const h=o.filter(function(x){return x[0]===d;})[0];return d+(h?' «'+h[1]+'»':'');}
+  return String(d);
+}
+function rvOptMean(code,v){
+  if(TIN.indexOf(code)>=0){const r=DIGIN.filter(function(x){return x[0]===v;})[0];return r?r[3]:'';}
+  if(TOUT.indexOf(code)>=0){const r=SALIDAS.filter(function(x){return x[0]===v;})[0];return r?'La salida cambia cuando: '+low(r[3]):'';}
+  if(code==='A530')return v===0?'Curva V/Hz propia, con A531, A532 y A533.':v<=4?'Curva para ventiladores y bombas, de par variable.':v===5?'Sin refuerzo.':'Refuerzo para cargas de par constante.';
+  const M=OPT_MEAN[code];return M&&M[v]?M[v]:'';
+}
+/* Pone el borne junto a Logic In 1 y 2, según la lista que se está revisando (no según el módulo StepLogic) */
+function rvPhys(s,ctx){return String(s).replace(/Logic In ([12])|\bIn ([12])\b/g,function(m,a,b){const t=ctx.li[+(a||b)];return t?m+' (borne '+t+')':m;});}
+/* Evalúa un parámetro con su valor. ctx: lo que se sabe del resto de la lista */
+function rvEval(p,raw,ctx){
+  const code=p[0],n=+code.slice(1),o=p[7],ro=!!(p[6]&2),R={code:code,p:p,raw:raw,st:'ok',lines:[],notes:[],val:null,shown:raw};
+  const bad=function(t){R.st='bad';R.lines.push(t);return R;};
+  /* StepLogic */
+  if(n>=180&&n<=187){
+    const P=parse(raw,ctx.mode);
+    if(!P.ok){const alt=ctx.mode==='pos'?null:parse(raw,'pos');return bad(esc(P.err)+(alt&&alt.ok?' Sería válido en posicionamiento, con P047 en 16.':''));}
+    const D=describe(P.code,n-180,ctx.mode);R.shown=P.code;R.val=P.code;
+    R.lines.push('<b>Paso '+(n-180)+', leído como '+(ctx.mode==='pos'?'posicionamiento':'velocidad')+'.</b> '+esc(rvPhys([D.run,D.jump,D.adv].filter(Boolean).join(' '),ctx)));
+    D.notes.forEach(function(x){R.notes.push(x);});
+    return R;
+  }
+  /* Lecturas en dígitos de 1 o 0 */
+  if(BITS[code]){
+    const B=BITS[code],t=String(raw).replace(/\s+/g,'');
+    if(!/^[01]+$/.test(t)||t.length>B.length)return bad('Este valor se escribe con hasta '+B.length+' dígitos de 1 o 0, como '+new Array(B.length+1).join('0').replace(/0$/,'1')+'.');
+    const full=(new Array(B.length+1).join('0')+t).slice(-B.length),on=[];
+    for(let i=0;i<B.length;i++)if(full.charAt(B.length-1-i)==='1')on.push(B[i]);
+    R.shown=full;R.val=full;if(ro)R.st='ro';
+    R.lines.push('<b>'+(on.length?'En 1: '+esc(on.join(', '))+'.':'Todo en 0.')+'</b> Se lee de derecha a izquierda.');
+    return R;
+  }
+  if(code==='b012'){
+    const t=String(raw).replace(/\s+/g,'');if(!/^\d{1,4}$/.test(t))return bad('Es un número de hasta cuatro dígitos, como 011 o 2004.');
+    const f=('0000'+t).slice(-4),a=+f.charAt(3),fr=+f.slice(1,3),x=+f.charAt(0);R.st='ro';R.shown=t;
+    if(a<1||a>5||fr>16||x>2)return bad('No corresponde a ninguna combinación del manual. Revisa cómo lo leíste.');
+    R.lines.push('<b>Arranque: '+B012_A[a]+'. Velocidad: '+(x===1?'el jog':x===2?'la purga':B012_F[fr])+'.</b> El último dígito es quién arranca y los dos anteriores, de dónde sale la velocidad.');
+    return R;
+  }
+  /* Códigos de fallo guardados */
+  if((n>=7&&n<=9)||(n>=604&&n<=610)){
+    const m=/^f?\s*0*(\d{1,3})$/i.exec(String(raw).trim());if(!m||+m[1]>127)return bad('Aquí va un número de fallo, de F0 a F127.');
+    const k=+m[1],F=FALLAS.filter(function(x){return x[0]===k;})[0];R.st='ro';R.shown='F'+('00'+k).slice(-3);
+    R.lines.push(k===0?'<b>Sin fallo guardado.</b>':F?'<b>'+esc(F[1])+'.</b> '+esc(F[4])+' <a href="#fa-buscar">Buscarlo en Fallas</a>.':'Ese número no está en la tabla de fallos del manual.');
+    return R;
+  }
+  /* Valores hexadecimales */
+  if(/ a FFFF$/.test(p[4]||'')){
+    if(!/^(0x)?[0-9a-f]{1,4}$/i.test(String(raw).trim()))return bad('Es un valor hexadecimal de hasta cuatro caracteres, de 0 a FFFF.');
+    if(ro)R.st='ro';R.shown=String(raw).trim().replace(/^0x/i,'').toUpperCase();return R;
+  }
+  /* Con opciones */
+  if(o.length){
+    const N=rvNum(raw);
+    if(!N||!Number.isInteger(N.v))return bad('Aquí va el número de una opción, sin decimales.');
+    const v=N.v,h=o.filter(function(x){return x[0]===v;})[0];R.val=v;R.shown=String(v);
+    if(!h){
+      if(code==='A437'&&v>=3&&v<=99){R.lines.push('<b>'+v+'.</b> Resistencia de frenado con ciclo de servicio de '+v+'%.');return R;}
+      return bad('<b>'+v+' no es una opción de este parámetro.</b> '+(o.length<=8?'Las opciones son '+o.map(function(x){return x[0]+' «'+esc(x[1])+'»';}).join(', ')+'.':'Tiene '+o.length+' opciones, del '+o[0][0]+' al '+o[o.length-1][0]+': búscalo arriba para verlas.')+(code==='A437'?' También acepta de 3 a 99, como porcentaje de ciclo de servicio.':''));
+    }
+    if(/^Reservado$/i.test(h[1]))return bad('<b>'+v+' está reservado.</b> El manual no le da ninguna función.');
+    const mean=rvOptMean(code,v);
+    R.lines.push('<b>'+v+' «'+esc(h[1])+'».</b> '+esc(rvPhys(mean,ctx)));
+    if(BORNE_DE[code]){
+      const b=BORNE_DE[code];
+      if((v===48||v===49)&&code!=='t062')return bad('<b>'+v+' «'+esc(h[1])+'» solo va en el borne 02</b>, que es t062.');
+      if((v===50||v===51)&&code!=='t063')return bad('<b>'+v+' «'+esc(h[1])+'» solo va en el borne 03</b>, que es t063.');
+      if(v===7&&(code==='t062'||code==='t063'))return bad('<b>La frecuencia fija solo va en los bornes 05 a 08</b>, de t065 a t068.');
+      if(v===52&&code!=='t067')return bad('<b>El tren de pulsos solo va en el borne 07</b>, que es t067.');
+      R.notes.push('Es el borne '+b+'.');
+    }
+    if(ro)R.st='ro';
+    return R;
+  }
+  /* Numéricos */
+  const G=rvRange(p,ctx),N=rvNum(raw);
+  if(!N)return bad('No entendí «'+esc(raw)+'» como número.');
+  const v=N.v,u=G&&G.unit?G.unit:rvUnit(p);R.val=v;R.shown=String(v)+(u&&u!=='%'?' '+u:u);
+  if(ro){R.st='ro';return R;}
+  if(G){
+    if(v<G.min)return bad('<b>'+v+' queda por debajo del mínimo.</b> El rango es '+esc(p[4])+'.');
+    if(G.max!==null&&G.max!==undefined&&v>G.max)return bad('<b>'+v+' pasa del máximo'+(G.maxTxt?', que es '+G.maxTxt+' ('+G.max+' Hz)':'')+'.</b> El rango es '+esc(p[4])+'.');
+    if(G.rel){R.st='q';R.notes.push('El máximo es '+G.rel+': depende del modelo de tu variador y aquí no se puede comprobar.');}
+  }else{R.st='q';R.notes.push('El manual no da un rango fijo para este parámetro: no se puede comprobar aquí.');}
+  const rd=rvResDec(p);
+  if(rd!==null&&N.dec>rd)R.notes.push('El variador lo guarda con '+(rd===0?'números enteros':rd+(rd===1?' decimal':' decimales'))+': redondeará lo que escribiste.');
+  const pu=rvU(u),tu=rvU(N.unit);
+  if(tu&&pu&&RV_UNITS.indexOf(N.unit.toLowerCase())>=0&&tu!==pu)R.notes.push('Escribiste «'+N.unit+'», pero este parámetro va en '+u+'.');
+  const M=OPT_MEAN[code];
+  if(M&&M[v])R.lines.push('<b>'+v+'.</b> '+esc(M[v]));
+  if(['P041','A442','A444','A446','P042','A443','A445','A447'].indexOf(code)>=0&&v>0)R.lines.push('Con la frecuencia máxima en '+ctx.P044+' Hz, son '+(ctx.P044/v).toFixed(1)+' Hz por segundo.');
+  if(code==='P035'&&v%2)R.notes.push('Los polos van en pares: un número impar no corresponde a ningún motor.');
+  if(code==='P035'&&v>=2&&v%2===0)R.lines.push('A '+ctx.P032+' Hz, la velocidad síncrona es '+Math.round(120*ctx.P032/v)+' rpm.');
+  if(n>=410&&n<=417)R.notes.push('También es la frecuencia del paso '+(n-410)+' de StepLogic.');
+  if(n>=190&&n<=197)R.notes.push('Es el tiempo del paso '+(n-190)+' de StepLogic.');
+  return R;
+}
+/* Lee el texto: un parámetro por línea */
+const RV_UNITS=['hz','khz','s','ms','min','hr','h','a','v','vcc','vca','vdc','vac','%','rpm','kw','hp','ppr','ohm','mh'];
+function rvU(u){u=String(u||'').toLowerCase();return/^v(cc|ca|dc|ac)$/.test(u)?'v':u==='h'?'hr':u;}
+function rvParse(text){
+  const items=[],faults=[];let skipped=0;
+  String(text).split(/\n/).forEach(function(line){
+    const s=line.replace(/^[\s\-•*>]+/,'').trim();if(!s)return;
+    let m=/^f\s*0*(\d{1,3})$/i.exec(s);
+    if(m&&+m[1]<=127){faults.push(+m[1]);return;}
+    m=/^([a-zA-Z])?\s*0*(\d{1,3})\s*(?:\[[^\]]*\])?\s*(?:=|:|→|->|\s)\s*(\S.*)$/.exec(s);
+    if(!m){skipped++;return;}
+    const num=+m[2],p=PBY[num],rest=m[3].trim();
+    const tk=rest.split(/\s+/);let val=tk[0];
+    if(/^[01]{4}$/.test(val)&&/^[01]{4}\s+[01]{4}/.test(rest))val=tk.slice(0,2).join('');
+    else if(/^-?[\d.,]+$/.test(val)&&tk[1]&&RV_UNITS.indexOf(tk[1].toLowerCase())>=0)val+=tk[1]; /* «5 s», «15,5 Hz» */
+    if(!m[1]&&!/\d/.test(val)){skipped++;return;} /* «2 hilos» es texto, no un parámetro */
+    items.push({letter:m[1]||'',num:num,p:p,raw:val});
+  });
+  return{items:items,faults:faults,skipped:skipped};
+}
+/* Revisión del conjunto: cosas que solo se ven con varios parámetros juntos */
+function rvCross(V,given){
+  const C=[],has=function(c){return given.indexOf(c)>=0;},val=function(c){return V[c];};
+  const w=function(st,t){C.push({st:st,txt:t});};
+  if(has('P043')||has('P044')){if(val('P043')>=val('P044'))w('bad','La frecuencia mínima P043 ('+val('P043')+' Hz) no queda por debajo de la máxima P044 ('+val('P044')+' Hz). El variador deja escribirlo, pero manda la máxima: la salida no pasa de '+val('P044')+' Hz. El manual pide P044 mayor que P043.');}
+  /* arranque por bornes */
+  if(val('P046')===2&&(has('P046')||has('t062')||has('t063'))){
+    const a=val('t062'),b=val('t063');
+    if(a!==48&&a!==49){if(b===50&&val('A544')===1)w('bad','Con P046 en 2 la marcha entra por los bornes, pero t062 está en '+a+' y la reversa del borne 03 está bloqueada por A544: ningún borne puede dar la marcha.');else if(b===50)w('warn','Con P046 en 2 la marcha entra por los bornes, pero t062 está en '+a+': el borne 02 no da marcha. El borne 03 sigue en 50, marcha en reversa de 2 hilos.');else w('bad','Con P046 en 2 la marcha entra por los bornes, pero ningún borne la da: t062 tendría que estar en 48 (2 hilos) o en 49 (3 hilos). Está en '+a+'.');}
+    else if(a===48&&b===51)w('bad','Mezclas 2 hilos en el borne 02 (t062 en 48) con 3 hilos en el borne 03 (t063 en 51). Según el manual, así el variador no arranca. Para 2 hilos, t063 va en 50.');
+    else if(a===49&&b===50)w('bad','Mezclas 3 hilos en el borne 02 (t062 en 49) con 2 hilos en el borne 03 (t063 en 50). Según el manual, así el variador no arranca. Para 3 hilos, t063 va en 51.');
+    else w('ok','Arranque por bornes en '+(a===48?'2':'3')+' hilos: t062 y t063 concuerdan con P046.');
+  }
+  /* funciones que solo pueden ir en una entrada */
+  SOLO_UNA.forEach(function(f){const en=TIN.filter(function(c){return has(c)&&val(c)===f;});
+    if(en.length>1){const d=DIGIN.filter(function(x){return x[0]===f;})[0];w('bad','La función '+f+(d?' «'+d[1]+'»':'')+' solo puede ir en una entrada y está en '+en.join(' y ')+'.');}});
+  /* StepLogic */
+  const refs=['P047','P049','P051'].map(val),sl=refs.indexOf(13)>=0,ps=refs.indexOf(16)>=0,anyL=[0,1,2,3,4,5,6,7].some(function(i){return has('L'+(180+i));});
+  if(anyL&&!sl&&!ps)w('warn','Escribiste códigos de StepLogic, pero ninguna referencia está en 13 ni en 16: así la secuencia no corre.');
+  if(sl||ps){
+    const mode=ps?'pos':'vel',codes=[0,1,2,3,4,5,6,7].map(function(i){const c=val('L'+(180+i));return typeof c==='string'&&parse(c,mode).ok?c:'00F1';}),Rr=reach(codes,mode);
+    let in1=false,in2=false,out=false,rev=false;
+    Rr.seen.forEach(function(i){const v=parse(codes[i],mode).v,c=v[2],d=v[3];
+      if(COND[c].in1||(c!==0&&COND[d].in1))in1=true;if(COND[c].in2||(c!==0&&COND[d].in2))in2=true;
+      if(mode==='pos'){const q=d4Pos(v[0]);if(q.out)out=true;if(q.rev)rev=true;}else{const q=d4Vel(v[0]);if(q.out)out=true;if(q.dir===1)rev=true;}});
+    const tin=TIN.map(val),tout=TOUT.map(val);
+    w('ok','La secuencia recorre '+(Rr.seen.length>1?'los pasos ':'el paso ')+ranges(Rr.seen)+'. Los pasos que no escribiste se toman de fábrica, en 00F1.');
+    if(in1&&tin.indexOf(24)<0)w('bad','La secuencia usa Logic In 1, pero ningún borne está en 24.');
+    if(in2&&tin.indexOf(25)<0)w('bad','La secuencia usa Logic In 2, pero ningún borne está en 25.');
+    if(out&&tout.indexOf(24)<0)w('warn','Algún paso enciende la salida StepLogic, pero ninguna salida está en 24: no se verá en ningún borne.');
+    if(rev&&val('A544')===1)w('bad','Un paso pide reversa y A544 está en 1, reversa bloqueada.');
+    if(val('A410')===0&&Rr.seen.indexOf(0)>=0&&mode==='vel'&&d4Vel(parse(codes[0],mode).v[0]).dir!==2)w('warn','A410 está en 0.00 Hz: el motor no gira durante el paso 0.');
+  }
+  if(ps){
+    if(val('A535')!==4&&val('A535')!==5)w('bad','Posicionamiento pide encoder en cuadratura: A535 en 4 o en 5. Está en '+val('A535')+'.');
+    if(val('A544')===1)w('bad','Posicionamiento necesita la reversa permitida: A544 en 0.');
+  }
+  /* reversa bloqueada con orden de reversa */
+  if(val('A544')===1&&has('A544')&&val('P046')===2&&val('t063')===50&&(val('t062')===48||val('t062')===49))w('warn','A544 bloquea la reversa, pero el borne 03 está en 50, marcha en reversa: esa orden no hará nada.');
+  /* PID */
+  [[11,'A459','A460'],[12,'A471','A472']].forEach(function(r){if(refs.indexOf(r[0])<0)return;const a=val(r[1]),b=val(r[2]);
+    if((a===5&&b===0)||(a===6&&b===1))w('bad','En el PID, la consigna ('+r[1]+') y la realimentación ('+r[2]+') están en la misma entrada analógica. Cada una necesita la suya.');
+    else w('ok','Lazo PID '+(r[0]-10)+' activo: la consigna y la realimentación no comparten entrada.');});
+  return C;
+}
+const RV_TAG={ok:'válido',bad:'no válido',q:'sin poder comprobar',ro:'solo lectura',nv:'falta el valor'};
+function rRev(){
+  const out=$('rvOut');if(!out)return;const T=rvParse(state.x.rev||'');
+  if(!T.items.length&&!T.faults.length){out.innerHTML='';$('rvSum').textContent=(state.x.rev||'').trim()?'No encontré ningún parámetro. Escribe, por ejemplo, P046 = 2.':'';$('rvCross').innerHTML='';return;}
+  /* primera pasada: lo que hace falta saber del conjunto */
+  const first={};T.items.forEach(function(it){if(it.p&&!(it.p[0] in first))first[it.p[0]]=it.raw;});
+  const numOf=function(c,def){const n=rvNum(first[c]||'');return n?n.v:def;};
+  const ctx={P044:numOf('P044',60),P032:numOf('P032',60),mode:[numOf('P047',1),numOf('P049',5),numOf('P051',15)].indexOf(16)>=0?'pos':'vel'};
+  ctx.li={};TIN.forEach(function(c){const n=rvNum(first[c]||'');if(n&&n.v===24&&!ctx.li[1])ctx.li[1]=BORNE_DE[c];if(n&&n.v===25&&!ctx.li[2])ctx.li[2]=BORNE_DE[c];});
+  const V={},given=[],seen={};let h='';const cnt={ok:0,bad:0,q:0,ro:0,nv:0};
+  PARAMS.forEach(function(p){if(typeof p[3]==='number')V[p[0]]=p[3];else{const n=rvNum(String(p[3]));if(n)V[p[0]]=n.v;}});
+  T.items.forEach(function(it){
+    if(!it.p){cnt.bad++;h+='<div class="pr rv bad"><div class="pr-h"><code>'+esc((it.letter||'')+it.num)+'</code><span class="tagx tg-bad">no existe</span></div><p>El PowerFlex 525 no tiene un parámetro '+it.num+'.</p></div>';return;}
+    const p=it.p,code=p[0],R=rvEval(p,it.raw,ctx),dup=!!seen[code];seen[code]=1;
+    if(R.st==='bad'&&!/\d/.test(it.raw)&&!(+code.slice(1)>=180&&+code.slice(1)<=187)){R.st='nv';R.lines=['Falta el número: escribe el valor después del parámetro.'];}
+    cnt[R.st]++;
+    if(R.st!=='bad'&&R.st!=='nv'&&R.val!==null&&!dup){V[code]=R.val;given.push(code);}
+    const def=rvDef(p),isDef=R.val!==null&&String(R.val)===String(p[3])||(typeof p[3]==='string'&&rvNum(p[3])&&R.val===rvNum(p[3]).v);
+    const meta=[];
+    if(def)meta.push('De fábrica <b>'+esc(def)+'</b>'+(isDef&&R.st!=='bad'?' · es lo que escribiste':''));
+    if(p[4]&&!p[7].length&&R.st!=='bad')meta.push('Rango <b>'+esc(p[4])+'</b>');
+    meta.push(mp(p[8]));
+    h+='<div class="pr rv '+R.st+'"><div class="pr-h"><code>'+code+' = '+esc(R.st==='bad'||R.st==='nv'?it.raw:R.shown)+'</code><b>'+esc(p[1])+'</b><span class="tagx tg-'+R.st+'">'+RV_TAG[R.st]+'</span></div>'
+     +'<p>'+esc(p[2])+'</p>'+R.lines.map(function(x){return'<p>'+x+'</p>';}).join('')
+     +(it.letter&&it.letter.toLowerCase()!==code.charAt(0).toLowerCase()?'<p class="muted">Escribiste '+esc(it.letter)+it.num+'. El parámetro '+it.num+' es '+code+'.</p>':'')
+     +(dup?'<p class="muted">Este parámetro ya estaba más arriba. Para revisar el conjunto se usa el primero.</p>':'')
+     +((p[6]&1)&&R.st!=='ro'?'<p class="muted">Se cambia con el variador detenido.</p>':'')
+     +(R.st==='ro'&&!R.lines.length?'<p class="muted">Es una lectura: muestra un dato y no se programa.</p>':'')
+     +(R.notes.length?'<ul class="notes">'+R.notes.map(function(x){return'<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
+     +'<p class="pr-m">'+meta.map(function(x){return'<span>'+x+'</span>';}).join('')+'</p></div>';
+  });
+  T.faults.forEach(function(k){const F=FALLAS.filter(function(x){return x[0]===k;})[0];h+=F?faultHTML(F):'<div class="pr rv q"><div class="pr-h"><code>F'+('00'+k).slice(-3)+'</code></div><p>Ese número no está en la tabla de fallos del manual.</p></div>';});
+  out.innerHTML=h;
+  const parts=[];if(cnt.ok)parts.push(cnt.ok+(cnt.ok===1?' válido':' válidos'));if(cnt.bad)parts.push(cnt.bad+' con problema');if(cnt.nv)parts.push(cnt.nv+' sin valor');if(cnt.q)parts.push(cnt.q+' sin poder comprobar');if(cnt.ro)parts.push(cnt.ro+' de solo lectura');
+  $('rvSum').textContent=parts.join(' · ')+(T.skipped?' · '+T.skipped+(T.skipped===1?' línea sin parámetro, ignorada':' líneas sin parámetro, ignoradas'):'');
+  const C=given.length?rvCross(V,given):[];
+  $('rvCross').innerHTML=C.length?'<h3>El conjunto</h3><ul class="rvc">'+C.map(function(c){return'<li class="'+c.st+'">'+esc(c.txt)+'</li>';}).join('')+'</ul><p class="muted">Para lo que no escribiste se supone el valor de fábrica.</p>':'';
+}
+function rvSet(t){state.x.rev=String(t).slice(0,6000);const ta=$('rvIn');if(ta&&ta.value!==state.x.rev)ta.value=state.x.rev;save();rRev();}
+INPUTS.rvIn=function(t){state.x.rev=t.value.slice(0,6000);save();rRev();};
+const RV_EJ='P046 = 2\nt062 = 48\nt063 = 51\nP047 = 13\nL180 = 00F2\nL181 = 081F\nA410 = 20\nP041 = 700\nt065 = 24\nA544 = 1\nP038 = 5';
+function rvLines(text){return String(text).split(/\n/).filter(function(l){return/^\s*[a-zA-Z]?\d{2,3}\s*(=|:)/.test(l);}).join('\n');}
+ACTS.rvEj=function(){rvSet(RV_EJ);};
+ACTS.rvAr=function(){rvSet(rvLines($('arLista').value));};
+ACTS.rvSl=function(){rvSet(rvLines($('lista').value));};
+ACTS.rvClear=function(b){twoTap(b,'Toca otra vez para borrar',function(){rvSet('');});};
+ADOPTS.push(function(x){if(typeof x.rev==='string')state.x.rev=x.rev.slice(0,6000);});
+STARTS.push(function(){const ta=$('rvIn');if(ta)ta.value=state.x.rev||'';rRev();});
+
 /* ===== 40-bornes.js ===== */
 /* Módulo Bornes: regleta de control del PowerFlex 525 y opciones de entradas y salidas */
 const BORNES=[
@@ -3555,10 +3861,10 @@ const BORNES=[
 ];
 /* [opción, nombre en español, nombre en inglés, qué hace, tema, restricción] */
 const DIGIN=[
-[48,'2 cond FWD','2-Wire FWD','Marcha adelante mientras el contacto esté cerrado.','Arranque','Solo borne 02. De fábrica'],
-[49,'Arrnq 3 cond','3-Wire Start','Arranque con un pulso. El paro lo da el borne 01.','Arranque','Solo borne 02'],
-[50,'REV 2 cond','2-Wire REV','Marcha en reversa mientras el contacto esté cerrado.','Arranque','Solo borne 03. De fábrica'],
-[51,'Dir 3 cond','3-Wire Dir','En 3 hilos, elige el sentido de giro.','Arranque','Solo borne 03'],
+[48,'2 cond FWD','2-Wire FWD','Marcha adelante mientras el contacto esté cerrado. Hace pareja con 50 en el borne 03: con 51, el variador no arranca.','Arranque','Solo borne 02. De fábrica'],
+[49,'Arrnq 3 cond','3-Wire Start','Arranque con un pulso. El paro lo da el borne 01. Hace pareja con 51 en el borne 03: con 50, el variador no arranca.','Arranque','Solo borne 02'],
+[50,'REV 2 cond','2-Wire REV','Marcha en reversa mientras el contacto esté cerrado. Hace pareja con 48 en el borne 02.','Arranque','Solo borne 03. De fábrica'],
+[51,'Dir 3 cond','3-Wire Dir','En 3 hilos, elige el sentido de giro. Hace pareja con 49 en el borne 02.','Arranque','Solo borne 03'],
 [8,'Impuls','Jog','Jog: mientras está activa corre a la frecuencia A431 con la rampa A432. Una orden de marcha válida la anula.','Arranque',''],
 [9,'Impuls adel','Jog Forward','Jog hacia adelante.','Arranque','De fábrica en el borne 08'],
 [10,'Impuls atrás','Jog Reverse','Jog en reversa.','Arranque',''],
