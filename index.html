@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PowerFlex 525: guía para programarlo</title>
-<meta name="claude:search" content="Guía de estudio en español para programar el variador PowerFlex 525 desde su teclado. Tiene módulos de teclado, puesta en marcha con preguntas que arman la lista de parámetros y dibujan el cableado, aplicaciones con ejemplos resueltos (portón con StepLogic, mezcladora, banda de velocidades fijas, bomba con PID, ventilador, contador, PLC por EtherNet/IP) que se leen o se abren en su armador, bornes de control, buscador de los 509 parámetros con revisor que dice si un valor es válido y qué significa, buscador de fallos F, secuencias StepLogic con escalera y simulador, PID, posicionamiento, red Modbus y EtherNet/IP y glosario. Parece una ficha técnica con una pantalla oscura de variador; funciona como manual de bolsillo o chuleta del variador.">
+<meta name="claude:search" content="Guía de estudio en español para programar el variador PowerFlex 525 desde su teclado. Tiene módulos de teclado, tu equipo (lee el modelo o número de catálogo del variador, la placa del motor y la del reductor, y calcula par, velocidad y carga), puesta en marcha con preguntas que arman la lista de parámetros y dibujan el cableado, aplicaciones con ejemplos resueltos (portón con StepLogic, mezcladora, banda de velocidades fijas, bomba con PID, ventilador, contador, PLC por EtherNet/IP) que se leen o se abren en su armador, bornes de control, buscador de los 509 parámetros con revisor que dice si un valor es válido y qué significa, buscador de fallos F, secuencias StepLogic con escalera y un simulador que corre sobre el dibujo del cableado, PID, posicionamiento, red Modbus y EtherNet/IP y glosario. Parece una ficha técnica con una pantalla oscura de variador; funciona como manual de bolsillo o chuleta del variador.">
 <style>
 :root{/* Plan: ficha de tablero en una columna de 720px. Pantalla oscura de variador como pieza central. Cada dígito del código lleva un color fijo en toda la página. */
 --bg:#ECEFEA;--surface:#FAFBF8;--ink:#16201C;--muted:#55625C;--line:#C5CDC6;--d4:#1F4FB8;--d3:#A0256F;--d2:#9C4A06;--d1:#0A6F5C;--on-d:#FFFFFF;--ok:#1B7F3B;--warn:#8A5200;--err:#B3261E;
@@ -110,14 +110,15 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
     <a class="chip" href="#sl-simulador">Simulador</a>
     <a class="chip" href="#ap-sim" data-act="apSim">Simulador del portón</a>
     <a class="chip" href="#pa-revisar">Revisar valores</a>
+    <a class="chip" href="#eq-variador">Tu equipo</a>
   </nav>
 </header>
 
 <section id="in-buscar" aria-labelledby="h-in-buscar">
   <h2 id="h-in-buscar">Búsqueda rápida</h2>
   <div class="srch">
-    <label for="inQ">Parámetro, fallo o palabra</label>
-    <input id="inQ" data-inp="inQ" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="t062 · F013 · rampa" enterkeyhint="search">
+    <label for="inQ">Parámetro, fallo, palabra o modelo</label>
+    <input id="inQ" data-inp="inQ" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="t062 · F013 · rampa · 25B-D4P0" enterkeyhint="search">
   </div>
   <p class="count" id="inCount" aria-live="polite"></p>
   <div class="prs" id="inOut"></div>
@@ -128,16 +129,17 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
   <p>En este orden se aprende de cero. Si ya sabes lo que buscas, entra directo.</p>
   <ol class="mcards">
     <li><a class="mcard" style="--c:var(--d4)" href="#teclado"><b>Teclado</b><span>Las teclas, la pantalla y cómo se cambia un parámetro.</span><i>1</i></a></li>
-    <li><a class="mcard" style="--c:var(--d1)" href="#arranque"><b>Puesta en marcha</b><span>Contestas unas preguntas y sale la lista de parámetros con el cableado dibujado.</span><i>2</i></a></li>
-    <li><a class="mcard" style="--c:var(--ok)" href="#aplicaciones"><b>Aplicaciones</b><span>Ejemplos resueltos: portón, mezcladora, banda, bomba con PID y más. Se leen o se abren para cambiarlos.</span><i>3</i></a></li>
-    <li><a class="mcard" style="--c:var(--d2)" href="#bornes"><b>Bornes</b><span>Qué hace cada borne, cómo se cablea y todas las funciones de entradas y salidas.</span><i>4</i></a></li>
-    <li><a class="mcard" style="--c:var(--d3)" href="#parametros"><b>Parámetros</b><span>Los 509 con buscador, y un revisor: escribes valores y te dice si son válidos y qué significan.</span><i>5</i></a></li>
-    <li><a class="mcard" style="--c:var(--err)" href="#fallas"><b>Fallas</b><span>Los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.</span><i>6</i></a></li>
-    <li><a class="mcard" style="--c:var(--d4)" href="#steplogic"><b>StepLogic</b><span>Secuencias de hasta ocho pasos con L180 a L187, con escalera, simulador, temporizador y contador.</span><i>7</i></a></li>
-    <li><a class="mcard" style="--c:var(--d1)" href="#pid"><b>PID</b><span>Mantener presión, nivel o caudal con el lazo que trae el variador.</span><i>8</i></a></li>
-    <li><a class="mcard" style="--c:var(--d2)" href="#posicion"><b>Posición</b><span>Encoder, home y hasta ocho posiciones.</span><i>9</i></a></li>
-    <li><a class="mcard" style="--c:var(--d3)" href="#red"><b>Red</b><span>Dirección IP desde el teclado y órdenes por Modbus.</span><i>10</i></a></li>
-    <li><a class="mcard" href="#glosario"><b>Glosario</b><span>Las palabras de esta guía, en corto.</span><i>11</i></a></li>
+    <li><a class="mcard" style="--c:var(--d3)" href="#equipo"><b>Tu equipo</b><span>Las placas del variador, del motor y del reductor: qué variador es, torque, velocidad y carga.</span><i>2</i></a></li>
+    <li><a class="mcard" style="--c:var(--d1)" href="#arranque"><b>Puesta en marcha</b><span>Contestas unas preguntas y sale la lista de parámetros con el cableado dibujado.</span><i>3</i></a></li>
+    <li><a class="mcard" style="--c:var(--ok)" href="#aplicaciones"><b>Aplicaciones</b><span>Ejemplos resueltos: portón, mezcladora, banda, bomba con PID y más. Se leen o se abren para cambiarlos.</span><i>4</i></a></li>
+    <li><a class="mcard" style="--c:var(--d2)" href="#bornes"><b>Bornes</b><span>Qué hace cada borne, cómo se cablea y todas las funciones de entradas y salidas.</span><i>5</i></a></li>
+    <li><a class="mcard" style="--c:var(--d3)" href="#parametros"><b>Parámetros</b><span>Los 509 con buscador, y un revisor: escribes valores y te dice si son válidos y qué significan.</span><i>6</i></a></li>
+    <li><a class="mcard" style="--c:var(--err)" href="#fallas"><b>Fallas</b><span>Los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.</span><i>7</i></a></li>
+    <li><a class="mcard" style="--c:var(--d4)" href="#steplogic"><b>StepLogic</b><span>Secuencias de hasta ocho pasos con L180 a L187, con escalera, simulador, temporizador y contador.</span><i>8</i></a></li>
+    <li><a class="mcard" style="--c:var(--d1)" href="#pid"><b>PID</b><span>Mantener presión, nivel o caudal con el lazo que trae el variador.</span><i>9</i></a></li>
+    <li><a class="mcard" style="--c:var(--d2)" href="#posicion"><b>Posición</b><span>Encoder, home y hasta ocho posiciones.</span><i>10</i></a></li>
+    <li><a class="mcard" style="--c:var(--d3)" href="#red"><b>Red</b><span>Dirección IP desde el teclado y órdenes por Modbus.</span><i>11</i></a></li>
+    <li><a class="mcard" href="#glosario"><b>Glosario</b><span>Las palabras de esta guía, en corto.</span><i>12</i></a></li>
   </ol>
 </section>
 
@@ -823,6 +825,140 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
 </section>
 </div>
 
+<div class="mod" id="equipo" data-back="a Tu equipo" hidden>
+<style>
+.te-chain{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.te-chain li{flex:1 1 74px;display:flex;flex-direction:column;gap:3px;padding:8px 9px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg)}
+.te-chain li b{font:600 .68rem/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.te-chain li span{font:600 .98rem/1.15 var(--f-mono)}
+.te-t td:first-child{white-space:nowrap}
+.wire.te-w{gap:8px}
+.wire.te-w li{grid-template-columns:1fr;gap:0}
+.wire.te-w li>b{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;white-space:normal}
+#eqDrv,#rvDrv{text-transform:uppercase}
+#eqDrv::placeholder,#rvDrv::placeholder{text-transform:none}
+.res .acc{background:var(--bg)}
+.ar-f input.bad{border-color:var(--err);border-width:2px}
+.res:empty,.warns:empty{display:none}
+</style>
+<header class="mhead" id="eq-top" data-back="al inicio de Tu equipo">
+  <p class="eyebrow">Variador, motor y reductor</p>
+  <h1>Tu equipo</h1>
+  <p class="lede">Escribe lo que dicen las placas, o nameplate. La guía dice qué variador es, calcula el torque y la velocidad, y revisa que el motor, el reductor y el variador concuerden.</p>
+</header>
+<nav class="nav" aria-label="Secciones de Tu equipo">
+  <a href="#inicio" class="home">Inicio</a><a href="#eq-variador">Variador</a><a href="#eq-motor">Motor</a><a href="#eq-reductor">Reductor</a><a href="#eq-carga">Torque y carga</a><a href="#eq-param">Al variador</a>
+</nav>
+
+<section id="eq-variador" data-back="al variador" aria-labelledby="h-eq-var">
+  <h2 id="h-eq-var">El variador</h2>
+  <p>Escribe el número de catálogo que trae su placa. En un PowerFlex 525 empieza con <code>25B</code>.</p>
+  <div class="srch">
+    <label for="eqDrv">Modelo del variador</label>
+    <input id="eqDrv" data-inp="eqDrv" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="25B-D4P0N104" enterkeyhint="done">
+  </div>
+  <div id="eqDrvOut" aria-live="polite"></div>
+  <details class="acc"><summary>Cómo se lee el número</summary><div id="eqDrvParts" class="rows"></div></details>
+  <details class="acc"><summary>Otros PowerFlex, por sus primeras letras</summary><div id="eqDrvFam" class="rows"></div></details>
+  <p class="muted">El modelo queda guardado en este navegador. Lo usan también <a href="#pa-revisar">Revisar valores</a> y <a href="#ar-config">Puesta en marcha</a>.</p>
+</section>
+
+<section id="eq-motor" data-back="a la placa del motor" aria-labelledby="h-eq-mot">
+  <h2 id="h-eq-mot">Placa del motor</h2>
+  <p>Copia los datos de la placa. Si el motor es de doble voltaje, usa el voltaje y la corriente de la conexión que tiene.</p>
+  <div class="q" style="--c:var(--d1)">
+    <h3>Lo que dice la placa</h3>
+    <p class="g">La potencia está en</p>
+    <div class="opts" id="eqUnit" role="group" aria-label="Unidad de la potencia">
+      <button type="button" class="opt plainsel" data-act="eqUnit" data-v="hp" aria-pressed="true">HP</button>
+      <button type="button" class="opt plainsel" data-act="eqUnit" data-v="kw" aria-pressed="false">kW</button>
+      <button type="button" class="opt plainsel" data-act="eqUnit" data-v="cv" aria-pressed="false">CV</button>
+    </div>
+    <div class="ar-f">
+      <label>Potencia<input data-inp="eqF" data-k="mp" inputmode="decimal" autocomplete="off" id="eqMp"></label>
+      <label>Voltaje, V<input data-inp="arF" data-k="v" inputmode="decimal" autocomplete="off" id="eqV"></label>
+      <label>Corriente, A<input data-inp="arF" data-k="a" inputmode="decimal" autocomplete="off" id="eqA"></label>
+      <label>Frecuencia, Hz<input data-inp="arF" data-k="hz" inputmode="decimal" autocomplete="off" id="eqHz"></label>
+      <label>Velocidad, rpm<input data-inp="arF" data-k="rpm" inputmode="decimal" autocomplete="off" id="eqRpm"></label>
+    </div>
+    <p class="muted" id="eqPolos"></p>
+    <p class="g">Si la placa los trae</p>
+    <div class="ar-f">
+      <label>Factor de potencia<input data-inp="eqF" data-k="mfp" inputmode="decimal" autocomplete="off" placeholder="0.82" id="eqFp"></label>
+      <label>Rendimiento, %<input data-inp="eqF" data-k="meff" inputmode="decimal" autocomplete="off" placeholder="85" id="eqEff"></label>
+      <label>Factor de servicio<input data-inp="eqF" data-k="mfs" inputmode="decimal" autocomplete="off" placeholder="1.15" id="eqFs"></label>
+    </div>
+  </div>
+  <div id="eqMotWarn" class="warns"></div>
+  <div class="res" id="eqMotOut" aria-live="polite"></div>
+  <p class="muted">El voltaje, la frecuencia, la corriente y las rpm son los mismos de <a href="#ar-config">Puesta en marcha</a>: se escriben en un lado y aparecen en el otro.</p>
+</section>
+
+<section id="eq-reductor" data-back="a la placa del reductor" aria-labelledby="h-eq-red">
+  <h2 id="h-eq-red">Placa del reductor</h2>
+  <p>Si el motor mueve la máquina por un reductor, pon su relación. Lo demás es opcional.</p>
+  <div class="q" style="--c:var(--d2)">
+    <h3>Lo que dice la placa</h3>
+    <div class="ar-f">
+      <label>Relación<input data-inp="eqF" data-k="ri" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="20" id="eqRi"></label>
+      <label>Rendimiento, %<input data-inp="eqF" data-k="reff" inputmode="decimal" autocomplete="off" placeholder="90" id="eqReff"></label>
+      <label>Torque de salida, N·m<input data-inp="eqF" data-k="rtn" inputmode="decimal" autocomplete="off" id="eqRtn"></label>
+    </div>
+    <p class="muted">La relación se escribe <code>20</code> o <code>20:1</code>. Si la placa da las rpm de entrada y de salida, escribe las dos: <code>1750/87</code>. El torque de salida es el nominal que marca la placa del reductor.</p>
+  </div>
+  <div id="eqRedWarn" class="warns"></div>
+  <div class="res" id="eqRedOut" aria-live="polite"></div>
+</section>
+
+<section id="eq-carga" data-back="a «Torque y carga»" aria-labelledby="h-eq-car">
+  <h2 id="h-eq-car">Torque y carga</h2>
+  <p>Las cuentas se hacen solas con lo de arriba. Cambia la frecuencia para ver otra velocidad.</p>
+  <div class="q" style="--c:var(--d4)">
+    <h3>A qué frecuencia trabaja</h3>
+    <div class="ar-f">
+      <label>Frecuencia, Hz<input data-inp="eqF" data-k="f" inputmode="decimal" autocomplete="off" id="eqF"></label>
+      <label>Diámetro, mm<input data-inp="eqF" data-k="dia" inputmode="decimal" autocomplete="off" id="eqDia"></label>
+      <label>Recorrido, m<input data-inp="eqF" data-k="rec" inputmode="decimal" autocomplete="off" id="eqRec"></label>
+    </div>
+    <p class="muted">Sin frecuencia se usa la de la placa. El diámetro es el del tambor, la polea, el piñón o la catarina que va en el eje de salida: con él sale la velocidad lineal y la fuerza. Con el recorrido sale cuánto tarda.</p>
+  </div>
+  <div id="eqCargaWarn" class="warns"></div>
+  <div class="res" id="eqCargaOut" aria-live="polite"></div>
+  <h3>¿Qué tan cargado está el motor?</h3>
+  <div class="q" style="--c:var(--d3)">
+    <h3>Lo que marca el variador <small>b003 y b017</small></h3>
+    <div class="ar-f">
+      <label>Corriente de salida, A<input data-inp="eqF" data-k="im" inputmode="decimal" autocomplete="off" id="eqIm"></label>
+      <label>Potencia de salida, kW<input data-inp="eqF" data-k="pm" inputmode="decimal" autocomplete="off" id="eqPm"></label>
+    </div>
+  </div>
+  <div class="res" id="eqLoadOut" aria-live="polite"></div>
+</section>
+
+<section id="eq-param" data-back="a «Al variador»" aria-labelledby="h-eq-par">
+  <h2 id="h-eq-par">Lo que va al variador</h2>
+  <p>De la placa del motor salen siete parámetros. Aquí están con tus datos, revisados contra el modelo del variador.</p>
+  <div class="res" id="eqParOut" aria-live="polite"></div>
+  <label for="eqLista" class="vh">Lista de parámetros de la placa del motor</label>
+  <textarea id="eqLista" class="lista-par" readonly spellcheck="false" style="min-height:10.5rem"></textarea>
+  <div class="row"><button type="button" class="btn" data-act="eqCopy">Copiar la lista</button><button type="button" class="btn ghost" data-act="eq2rv">Revisar esta lista</button></div>
+  <p id="eqMsg" class="muted" aria-live="polite"></p>
+  <p class="muted"><code>P031</code>, <code>P032</code> y <code>P036</code> se cambian con el variador detenido. <code>P037</code> solo existe en el 525. El resto de la puesta en marcha sigue en <a href="#ar-config">Puesta en marcha</a>.</p>
+  <p class="mref" data-mp="90" data-to="91"></p>
+</section>
+
+<section id="eq-ojo" data-back="a los avisos de Tu equipo" aria-labelledby="h-eq-ojo">
+  <h2 id="h-eq-ojo">Qué tan en serio tomar las cuentas</h2>
+  <ul class="plain">
+    <li><b>El torque sale de la placa.</b> Es 9550 por los kW entre las rpm. Es el torque, o par, que el motor da de forma continua a su velocidad nominal.</li>
+    <li><b>A baja velocidad el motor enfría menos.</b> Un motor con ventilador propio no aguanta su torque nominal todo el día a pocas vueltas. Para eso, consulta al fabricante del motor.</li>
+    <li><b>La fuerza es la disponible, no la necesaria.</b> Lo que pide la máquina depende del peso, del rozamiento y de qué tan rápido acelera. Deja margen.</li>
+    <li><b>La carga medida es aproximada.</b> Sirve para comparar un día con otro y para ver si el motor va sobrado o justo.</li>
+    <li><b>Los límites del variador son los del manual.</b> Lo que pasa por encima de ellos no se puede programar. Lo que pasa por debajo sigue siendo decisión tuya.</li>
+  </ul>
+</section>
+</div>
+
 <div class="mod" id="arranque" data-back="a Puesta en marcha" hidden>
 <header class="mhead" id="ar-top" data-back="al inicio de Puesta en marcha">
   <p class="eyebrow">PowerFlex 525 · primera vez</p>
@@ -860,7 +996,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   </div>
   <div class="q" style="--c:var(--ink)" id="arPlaca">
     <h3>6. Placa del motor <small>P031 a P036</small></h3>
-    <p class="muted">Si la tienes a la mano, escríbela y la lista sale completa. Si no, la lista te dice qué dato va en cada parámetro.</p>
+    <p class="muted">Si la tienes a la mano, escríbela y la lista sale completa. Si no, la lista te dice qué dato va en cada parámetro. La potencia, el reductor y el modelo del variador van en <a href="#eq-variador">Tu equipo</a>.</p>
     <div class="ar-f">
       <label>Voltaje, V<input data-inp="arF" data-k="v" inputmode="decimal" autocomplete="off" id="arV"></label>
       <label>Frecuencia, Hz<input data-inp="arF" data-k="hz" inputmode="decimal" autocomplete="off" id="arHz"></label>
@@ -1273,6 +1409,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
 .tg-chg{color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .rvs li{line-height:1.45}.rvs .cd{font-size:1.15rem}
 .rv-g{display:flex;flex-direction:column;gap:6px}
+.rv-drv input{min-height:46px;font-size:1.05rem;border-width:1.5px;border-color:var(--line)}
 .rvc{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
 .rvc li{padding:8px 12px;border-left:5px solid var(--line);background:var(--surface);border-radius:0 8px 8px 0}
 .rvc li.ok{border-left-color:var(--ok)}.rvc li.bad{border-left-color:var(--err)}.rvc li.warn{border-left-color:var(--warn)}
@@ -1282,6 +1419,11 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   <h2 id="h-pa-revisar">Revisar valores</h2>
   <p>Escribe un parámetro por línea, con su valor. La guía dice si el variador acepta ese valor, qué significa, si ya no es el de fábrica y si algo se contradice con lo demás.</p>
   <p>Sirve para repasar una lista antes de meterla. También para entender un variador que ya está programado: el grupo <b>M</b> del teclado muestra solo lo que alguien cambió.</p>
+  <div class="srch rv-drv">
+    <label for="rvDrv">Modelo del variador · opcional</label>
+    <input id="rvDrv" data-inp="eqDrv" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="25B-D4P0N104" enterkeyhint="done">
+  </div>
+  <p class="muted" id="rvDrvOut" aria-live="polite"></p>
   <label for="rvIn" class="g">Un parámetro por línea</label>
   <textarea id="rvIn" data-inp="rvIn" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="P046 = 2&#10;t062 = 48&#10;L180 = 00F1"></textarea>
   <p class="muted">Vale escribir <code>P046 = 2</code>, <code>p46 2</code> o <code>46: 2</code>. Los códigos de StepLogic van con sus cuatro caracteres, como <code>L180 = 00F1</code>. Un fallo se escribe solo: <code>F013</code>. Donde va un dato de la placa del motor que aún no tienes, escribe <code>placa</code>.</p>
@@ -1305,7 +1447,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   <div id="rvSeq" class="rows"></div>
   <div class="prs" id="rvOut"></div>
   <p class="regla" style="--c:var(--d2)"><b>«Válido» quiere decir que el variador acepta ese valor.</b> No dice que sea el que tu máquina necesita: eso lo decides tú con la placa del motor y la aplicación.</p>
-  <p class="muted">Lo que el revisor no puede ver: los límites que dependen del tamaño del variador, como corrientes y voltajes, y las opciones que solo existen en ciertas versiones de firmware. Los niveles de las salidas (<code>t070</code>, <code>t073</code>, <code>t077</code>, <code>t082</code>) solo se comprueban contra su rango general.</p>
+  <p class="muted">Lo que el revisor no puede ver: las opciones que solo existen en ciertas versiones de firmware y, si no escribes el modelo, los límites que dependen del tamaño del variador, como corrientes y voltajes. Los niveles de las salidas (<code>t070</code>, <code>t073</code>, <code>t077</code>, <code>t082</code>) solo se comprueban contra su rango general.</p>
 </section>
 
 <section id="pa-grupos" data-back="a los grupos de parámetros" aria-labelledby="h-pa-grupos">
@@ -1965,7 +2107,7 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
   <p class="lede">Las palabras de esta guía, explicadas en corto.</p>
 </header>
 <nav class="nav" aria-label="Secciones del glosario">
-  <a href="#inicio" class="home">Inicio</a><a href="#gl-general">Del variador</a><a href="#gl-mas">PID, posición y red</a><a href="#gl-steplogic">De StepLogic</a>
+  <a href="#inicio" class="home">Inicio</a><a href="#gl-general">Del variador</a><a href="#gl-equipo">Motor y reductor</a><a href="#gl-mas">PID, posición y red</a><a href="#gl-steplogic">De StepLogic</a>
 </nav>
 <style>
 .glo{margin:0}
@@ -2005,6 +2147,27 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
     <dt>DSI y Modbus</dt><dd>La comunicación serie por el puerto RS-485 del variador.</dd>
     <dt>Solo lectura</dt><dd>Parámetro que muestra un dato y no se puede programar.</dd>
     <dt>Módulo de control y módulo de potencia</dt><dd>Las dos mitades del variador. El de control lleva el teclado, los bornes y la memoria; el de potencia, la electrónica que alimenta el motor.</dd>
+  </dl>
+</section>
+
+<section id="gl-equipo" data-back="al glosario del motor y el reductor" aria-labelledby="h-gl-eq">
+  <h2 id="h-gl-eq">Del motor, el reductor y las placas</h2>
+  <dl class="glo">
+    <dt>Placa</dt><dd>La etiqueta de un equipo con sus datos nominales. La del motor da potencia, voltaje, corriente, frecuencia y rpm.</dd>
+    <dt>Número de catálogo</dt><dd>El modelo del variador, como 25B-D4P0N104. Dice la familia, el voltaje, la corriente, el envolvente y si trae filtro.</dd>
+    <dt>Bastidor</dt><dd>El tamaño físico del variador, de la A a la E. El manual lo llama estructura.</dd>
+    <dt>Servicio normal y servicio pesado</dt><dd>Cuánta sobrecarga aguanta el variador. En servicio normal, 110% de su corriente por 60 s. En servicio pesado, 150% por 60 s.</dd>
+    <dt>Torque o par</dt><dd>La fuerza de giro en un eje. Se mide en newton metro, N·m.</dd>
+    <dt>Torque nominal</dt><dd>El torque que el motor da de forma continua a su velocidad de placa. Sale de 9550 por los kW entre las rpm.</dd>
+    <dt>Polos</dt><dd>Cuántos polos magnéticos tiene el motor. Con más polos gira más despacio a la misma frecuencia.</dd>
+    <dt>Velocidad síncrona</dt><dd>La velocidad del campo que gira dentro del motor: 120 por los hertz entre los polos. A 60 Hz y 4 polos, 1800 rpm.</dd>
+    <dt>Deslizamiento</dt><dd>Lo que el motor gira por debajo de la velocidad síncrona. Con 1750 rpm de placa, 50 rpm.</dd>
+    <dt>Factor de potencia</dt><dd>Qué parte de la corriente hace trabajo útil. En la placa aparece como fp o cos φ.</dd>
+    <dt>Rendimiento</dt><dd>Qué parte de la potencia eléctrica sale por el eje. El resto se pierde en calor.</dd>
+    <dt>Factor de servicio</dt><dd>Cuánta sobrecarga sostenida admite el motor según su fabricante. Con 1.15, un 15% más.</dd>
+    <dt>Reductor</dt><dd>Caja de engranajes entre el motor y la máquina. Baja la velocidad y sube el torque.</dd>
+    <dt>Relación de reducción</dt><dd>Cuántas vueltas da el motor por cada vuelta del eje de salida. Con 20 a 1, la salida gira veinte veces más despacio.</dd>
+    <dt>Carga</dt><dd>Lo que el motor tiene que mover. También, qué tanto de su torque nominal está entregando.</dd>
   </dl>
 </section>
 
@@ -2051,6 +2214,8 @@ kbd{display:inline-block;min-width:2.1em;text-align:center;padding:2px 7px;borde
     <dt>DigIn TermBlk xx</dt><dd>Parámetros t062, t063 y t065 a t068. Dicen qué función cumple cada borne de entrada digital.</dd>
     <dt>Activa y no activa</dt><dd>Entrada con señal y entrada sin señal.</dd>
     <dt>Flanco y nivel</dt><dd>Flanco es el instante en que una entrada cambia de apagada a encendida. Nivel es el estado en que se mantiene.</dd>
+    <dt>K1 y K2</dt><dd>Los dos relés del variador en el plano del portón. K1 es el relé 1, bornes R1 y R2, abierto en reposo. K2 es el relé 2, bornes R5 y R6, cerrado en reposo.</dd>
+    <dt>Dos finales de carrera en una entrada</dt><dd>Cableado en el que los dos relés siguen a la salida StepLogic y dejan pasar a un final de carrera o al otro, según el paso.</dd>
     <dt>StpLogic Out</dt><dd>Señal que cada paso puede encender o apagar. Se saca por un relé o un opto con la opción 24.</dd>
     <dt>Acel/Decel 1 y 2</dt><dd>Los dos juegos de rampas de aceleración y desaceleración: P041 y P042, y A442 y A443.</dd>
     <dt>FWD y REV</dt><dd>Giro hacia adelante y giro en reversa.</dd>
@@ -3791,7 +3956,7 @@ function rMp(){
       +(local?'<p>Pon tu PDF en la misma carpeta que esta guía, con el nombre <code>'+MAN_LOCAL+'</code>. Así funciona sin internet.</p>':'<p>En línea pide internet. Si ya tienes el PDF descargado, elige la otra opción.</p>')
      :'<p>Se abre el manual en línea, así que pide internet. Para usar tu PDF descargado, abre el archivo de esta guía en una computadora: ahí aparece la opción.</p>');
 }
-ACTS.mpSrc=function(b,d){state.x.pdf=d.v==='local'?'local':'web';save();rMp();rParams();rFaults();const q=$('inQ');if(q)rQuick(q.value);};
+ACTS.mpSrc=function(b,d){state.x.pdf=d.v==='local'?'local':'web';save();rMp();rParams();rFaults();rEqDrv();const q=$('inQ');if(q)rQuick(q.value);};
 ADOPTS.push(function(x){if(x.pdf==='local'||x.pdf==='web')state.x.pdf=x.pdf;});
 STARTS.push(rMp);
 
@@ -3867,6 +4032,8 @@ function paramHTML(p){
   const m=[];
   if(def)m.push('De fábrica <b>'+def+'</b>');
   if(p[4]&&!o.length)m.push('Rango <b>'+esc(p[4])+'</b>');
+  const D=drvOk(),DL=D&&!(fl&2)?drvLim(p[0],D,3):null; /* con el modelo escrito en Tu equipo, el rango que le toca a ese variador */
+  if(DL)m.push('Con tu variador <b>'+esc(drvLimTxt(DL))+'</b>');
   if(p[5]&&!o.length)m.push('Resolución <b>'+esc(p[5])+'</b>');
   m.push(mp(p[8]));
   h+='<p class="pr-m">'+m.map(function(x){return'<span>'+x+'</span>';}).join('')+'</p>';
@@ -3914,6 +4081,15 @@ function rQuick(q){
   const box=$('inOut');if(!box)return;
   if(!words(q).length){box.innerHTML='';$('inCount').textContent='';return;}
   const looksFault=/^\s*f\s*\d{1,3}\s*$/i.test(q);
+  /* ¿es el modelo de un variador? Se reconoce por cómo empieza: 25B, 22A… */
+  const dm=/^\s*(\d\d[a-z])\s*-?\s*[a-z0-9]/i.exec(q);
+  if(dm&&DRV_FAM[dm[1].toUpperCase()]){
+    const D=drvParse(q);
+    $('inCount').textContent='';
+    box.innerHTML='<div class="pr"><div class="pr-h"><code>'+esc(D.norm||D.src.toUpperCase())+'</code><b>Modelo de variador</b></div>'+drvHTML(D,true)
+     +'<div class="row"><button type="button" class="btn" data-act="eqUse" data-v="'+esc(D.norm||D.src)+'" data-go="1">'+(D.kind==='520'?'Usar este modelo en la guía':'Verlo en Tu equipo')+'</button></div></div>';
+    return;
+  }
   const fs=findFaults(q).slice(0,looksFault?3:2),ps=looksFault?[]:findParams(q,'').slice(0,6);
   const total=fs.length+ps.length;
   $('inCount').textContent=total?'':'Nada coincide. Prueba con un número de parámetro (62), un fallo (F013) o una palabra (rampa).';
@@ -3921,6 +4097,21 @@ function rQuick(q){
 }
 INPUTS.inQ=function(t){rQuick(t.value);};
 STARTS.push(function(){rParams();rFaults();});
+
+/* ===== 31-data-modelos.js ===== */
+/* Datos de los variadores, generados con tools/make_modelo.py a partir del manual 520-UM001 (apéndice B). No editar a mano.
+   DRV520: serie 520, páginas 183 y 184. Por letra de voltaje: in entrada · f fases de entrada · cat voltaje de catálogo · out voltaje de salida · lim rango de entrada
+   min mínimo de P031 · amax máximo de A534 · r: [código, A, bastidor, HP normal, kW normal, HP pesado, kW pesado, marcas]
+   marcas: 1 solo PowerFlex 523 · 2 sin ventilador en el disipador (solo marcado en los que no llevan filtro) · 4 existe con filtro EMC · 8 solo existe con filtro */
+const DRV520={
+ V:{in:'100 a 120 V',f:1,cat:120,out:230,lim:[85,132],min:10,amax:255,r:[['1P6',1.6,'A',0.25,0.2,0.25,0.2,3],['2P5',2.5,'A',0.5,0.4,0.5,0.4,0],['4P8',4.8,'B',1,0.75,1,0.75,0],['6P0',6,'B',1.5,1.1,1.5,1.1,0]]},
+ A:{in:'200 a 240 V',f:1,cat:240,out:230,lim:[170,264],min:10,amax:255,r:[['1P6',1.6,'A',0.25,0.2,0.25,0.2,7],['2P5',2.5,'A',0.5,0.4,0.5,0.4,4],['4P8',4.8,'A',1,0.75,1,0.75,4],['8P0',8,'B',2,1.5,2,1.5,4],['011',11,'B',3,2.2,3,2.2,4]]},
+ B:{in:'200 a 240 V',f:3,cat:240,out:230,lim:[170,264],min:10,amax:255,r:[['1P6',1.6,'A',0.25,0.2,0.25,0.2,3],['2P5',2.5,'A',0.5,0.4,0.5,0.4,0],['5P0',5,'A',1,0.75,1,0.75,0],['8P0',8,'A',2,1.5,2,1.5,0],['011',11,'A',3,2.2,3,2.2,0],['017',17.5,'B',5,4,5,4,0],['024',24,'C',7.5,5.5,7.5,5.5,0],['032',32.2,'D',10,7.5,10,7.5,0],['048',48.3,'E',15,11,10,7.5,0],['062',62.1,'E',20,15,15,11,0]]},
+ D:{in:'380 a 480 V',f:3,cat:480,out:460,lim:[323,528],min:20,amax:510,r:[['1P4',1.4,'A',0.5,0.4,0.5,0.4,6],['2P3',2.3,'A',1,0.75,1,0.75,4],['4P0',4,'A',2,1.5,2,1.5,4],['6P0',6,'A',3,2.2,3,2.2,4],['010',10.5,'B',5,4,5,4,4],['013',13,'C',7.5,5.5,7.5,5.5,4],['017',17,'C',10,7.5,10,7.5,4],['024',24,'D',15,11,15,11,4],['030',30,'D',20,15,15,11,4],['037',37,'E',25,18.5,20,15,12],['043',43,'E',30,22,25,18.5,12]]},
+ E:{in:'525 a 600 V',f:3,cat:600,out:575,lim:[446,660],min:25,amax:637.5,r:[['0P9',0.9,'A',0.5,0.4,0.5,0.4,2],['1P7',1.7,'A',1,0.75,1,0.75,0],['3P0',3,'A',2,1.5,2,1.5,0],['4P2',4.2,'A',3,2.2,3,2.2,0],['6P6',6.6,'B',5,4,5,4,0],['9P9',9.9,'C',7.5,5.5,7.5,5.5,0],['012',12,'C',10,7.5,10,7.5,0],['019',19,'D',15,11,15,11,0],['022',22,'D',20,15,15,11,0],['027',27,'E',25,18.5,20,15,0],['032',32,'E',30,22,25,18.5,0]]}
+};
+/* DRVOLD: PowerFlex 4 (22A), 40 (22B) y 40P (22D), de las tablas de placas adaptadoras del manual. Clave: familia, voltaje y código. Valor: [HP, kW, bastidor] */
+const DRVOLD={'22A-V1P5':[0.3,0.2,'A'],'22A-V2P3':[0.5,0.4,'A'],'22A-V4P5':[1,0.8,'B'],'22A-V6P0':[1.5,1.1,'B'],'22A-A1P5':[0.3,0.2,'A'],'22A-A2P3':[0.5,0.4,'A'],'22A-A4P5':[1,0.8,'A'],'22A-A8P0':[2,1.5,'B'],'22A-A1P4':[0.3,0.2,'A'],'22A-A2P1':[0.5,0.4,'A'],'22A-A3P6':[1,0.8,'A'],'22A-A6P8':[2,1.5,'B'],'22A-A9P6':[3,2.2,'B'],'22A-B1P5':[0.3,0.2,'A'],'22A-B2P3':[0.5,0.4,'A'],'22A-B4P5':[1,0.8,'A'],'22A-B8P0':[2,1.5,'A'],'22A-B012':[3,2.2,'B'],'22A-B017':[5,3.7,'B'],'22A-D1P4':[0.5,0.4,'A'],'22A-D2P3':[1,0.8,'A'],'22A-D4P0':[2,1.5,'A'],'22A-D6P0':[3,2.2,'B'],'22A-D8P7':[5,3.7,'B'],'22B-V2P3':[0.5,0.4,'B'],'22B-V5P0':[1,0.8,'B'],'22B-V6P0':[1.5,1.1,'B'],'22B-A2P3':[0.5,0.4,'B'],'22B-A5P0':[1,0.8,'B'],'22B-A8P0':[2,1.5,'B'],'22B-A012':[3,2.2,'C'],'22B-B2P3':[0.5,0.4,'B'],'22B-B5P0':[1,0.8,'B'],'22B-B8P0':[2,1.5,'B'],'22B-B012':[3,2.2,'B'],'22B-B017':[5,3.7,'B'],'22B-B024':[7.5,5.5,'C'],'22B-B033':[10,7.5,'C'],'22B-D1P4':[0.5,0.4,'B'],'22B-D2P3':[1,0.8,'B'],'22B-D4P0':[2,1.5,'B'],'22B-D6P0':[3,2.2,'B'],'22B-D010':[5,3.7,'B'],'22B-D012':[7.5,5.5,'C'],'22B-D017':[10,7.5,'C'],'22B-D024':[15,11,'C'],'22B-E1P7':[1,0.8,'B'],'22B-E3P0':[2,1.5,'B'],'22B-E4P2':[3,2.2,'B'],'22B-E6P6':[5,3.7,'B'],'22B-E9P9':[7.5,5.5,'C'],'22B-E012':[10,7.5,'C'],'22B-E019':[15,11,'C'],'22D-B2P3':[0.5,0.4,'B'],'22D-B5P0':[1,0.8,'B'],'22D-B8P0':[2,1.5,'B'],'22D-B012':[3,2.2,'B'],'22D-B017':[5,3.7,'B'],'22D-B024':[7.5,5.5,'C'],'22D-B033':[10,7.5,'C'],'22D-D1P4':[0.5,0.4,'B'],'22D-D2P3':[1,0.8,'B'],'22D-D4P0':[2,1.5,'B'],'22D-D6P0':[3,2.2,'B'],'22D-D010':[5,3.7,'B'],'22D-D012':[7.5,5.5,'C'],'22D-D017':[10,7.5,'C'],'22D-D024':[15,11,'C'],'22D-E1P7':[1,0.8,'B'],'22D-E3P0':[2,1.5,'B'],'22D-E4P2':[3,2.2,'B'],'22D-E6P6':[5,3.7,'B'],'22D-E9P9':[7.5,5.5,'C'],'22D-E012':[10,7.5,'C'],'22D-E019':[15,11,'C']};
 
 /* ===== 32-revisar.js ===== */
 /* Revisor de valores: se escriben parámetros con su valor y dice si el variador acepta cada uno, qué significa y si el conjunto se contradice */
@@ -3967,7 +4158,7 @@ om('C125',{0:'Si se pierde la red RS-485, marca fallo.',1:'Si se pierde, paro po
 om('C128',{1:'La dirección IP sale de los parámetros C129 a C140.',2:'La dirección IP la da un servidor BOOTP.'});
 om('C143 C144',{0:'Marca fallo.',1:'Para el motor.',2:'Pone en cero la referencia y los DataLinks.',3:'Mantiene los últimos datos recibidos.',4:'Usa los datos de C145 a C150.'});
 /* Lecturas que se muestran como dígitos de 1 o 0, de derecha a izquierda */
-const BITS={b006:['en marcha','hacia adelante','acelerando','desacelerando','seguridad activa'],b013:['borne 01 cerrado','borne 02 cerrado','borne 03 cerrado','transistor de frenado activo'],b014:['borne 05 cerrado','borne 06 cerrado','borne 07 cerrado','borne 08 cerrado'],d387:['sentido positivo','en posición','en home','home hecho desde el encendido'],A560:['sensor de home','buscar home','retener paso','redefinir posición','sincronía','deshabilitar traverse','Logic In 1','Logic In 2']};
+const BITS={A560:['está en home','buscar home','retener el paso','redefinir la posición','sincronismo','Vis Avance','Logic In 1','Logic In 2'],b006:['en marcha','hacia adelante','acelerando','desacelerando','seguridad activa'],b013:['borne 01 cerrado','borne 02 cerrado','borne 03 cerrado','transistor de frenado activo'],b014:['borne 05 cerrado','borne 06 cerrado','borne 07 cerrado','borne 08 cerrado'],d387:['sentido positivo','en posición','en home','home hecho desde el encendido'],A560:['sensor de home','buscar home','retener paso','redefinir posición','sincronía','deshabilitar traverse','Logic In 1','Logic In 2']};
 const B012_A=['','el teclado','los bornes','el puerto RS-485','la tarjeta de red opcional','EtherNet/IP'];
 const B012_F=['otra fuente','el potenciómetro del teclado','las flechas del teclado','el puerto RS-485','la tarjeta de red opcional','la entrada de 0 a 10 V','la entrada de 4 a 20 mA','una frecuencia fija','el producto de las analógicas','el MOP','el tren de pulsos','el PID 1','el PID 2','StepLogic','el encoder','EtherNet/IP','posicionamiento'];
 function rvNum(s){
@@ -3979,6 +4170,8 @@ function rvNum(s){
 function rvClean(s){return Number(String(s).replace(/,/g,''));}
 function rvRange(p,ctx){
   const r=p[4]||'';let m;
+  /* con el modelo del variador escrito, los límites que dependen de él salen de su corriente, su voltaje y su potencia */
+  if(ctx&&ctx.drv){const L=drvLim(p[0],ctx.drv,ctx.P038);if(L)return{min:L.min,max:L.max,unit:L.unit,soft:L.soft,drv:L,txt:drvLimTxt(L)};}
   if((m=/^(-?[\d.,]+) a (-?[\d.,]+)( ?[%A-Za-zµ°\/]+)?$/.exec(r)))return{min:rvClean(m[1]),max:rvClean(m[2]),unit:(m[3]||'').trim()};
   if((m=/^(-?[\d.,]+) a la frecuencia máxima P044$/.exec(r)))return{min:rvClean(m[1]),max:ctx.P044,unit:'Hz',maxTxt:'la frecuencia máxima P044'};
   if((m=/^(-?[\d.,]+) a (.+)$/.exec(r)))return{min:rvClean(m[1]),max:null,rel:m[2]};
@@ -4071,9 +4264,17 @@ function rvEval(p,raw,ctx){
   const v=N.v,u=G&&G.unit?G.unit:rvUnit(p);R.val=v;R.shown=String(v)+(u&&u!=='%'?' '+u:u);
   if(ro){R.st='ro';return R;}
   if(G){
-    if(v<G.min)return bad('<b>'+v+' queda por debajo del mínimo.</b> El rango es '+esc(p[4])+'.');
-    if(G.max!==null&&G.max!==undefined&&v>G.max)return bad('<b>'+v+' pasa del máximo'+(G.maxTxt?', que es '+G.maxTxt+' ('+G.max+' Hz)':'')+'.</b> El rango es '+esc(p[4])+'.');
-    if(G.rel){R.st='q';R.notes.push('El máximo es '+G.rel+': depende del modelo de tu variador y aquí no se puede comprobar.');}
+    const rg=G.drv?'Con tu variador el rango es '+esc(G.txt)+': el tope es '+G.drv.why+'.':'El rango es '+esc(p[4])+'.';
+    if(G.drv)R.rg=G.txt;
+    if(v<G.min)return bad('<b>'+v+' queda por debajo del mínimo.</b> '+rg);
+    if(G.max!==null&&G.max!==undefined&&v>G.max+1e-9){
+      /* justo en el borde: el tope no cae en un valor que el variador pueda guardar, y no se sabe hacia dónde redondea */
+      const step=G.drv?Math.pow(10,-G.drv.dec):0,edge=G.drv?Math.ceil(G.max/step-1e-7)*step:G.max;
+      if(G.soft&&v<=G.soft.max+1e-9){R.st='q';R.notes.push(G.soft.txt);}
+      else if(!G.soft&&v<=edge+1e-9){R.st='q';R.notes.push('Queda justo en el tope, que con tu variador es '+G.max+' '+G.unit+': no se sabe hacia dónde lo redondea.');}
+      else return bad('<b>'+v+' pasa del máximo'+(G.maxTxt?', que es '+G.maxTxt+' ('+G.max+' Hz)':'')+'.</b> '+rg);
+    }
+    if(G.rel){R.st='q';R.notes.push('El máximo es '+G.rel+': depende del modelo de tu variador. Escríbelo arriba, en «Modelo del variador», y se comprueba.');}
   }else{R.st='q';R.notes.push('El manual no da un rango fijo para este parámetro: no se puede comprobar aquí.');}
   const rd=rvResDec(p);
   if(rd!==null&&N.dec>rd)R.notes.push('El variador lo guarda con '+(rd===0?'números enteros':rd+(rd===1?' decimal':' decimales'))+': redondeará lo que escribiste.');
@@ -4161,7 +4362,7 @@ const RV_PLACA=/^(placa|nameplate)$/i;
 /* Lo que hay que saber del conjunto antes de leer cada valor: frecuencias, tipo de secuencia y bornes de Logic In */
 function rvContext(first){
   const numOf=function(c,def){const n=rvNum(first[c]||'');return n?n.v:def;};
-  const ctx={P044:numOf('P044',60),P032:numOf('P032',60),mode:[numOf('P047',1),numOf('P049',5),numOf('P051',15)].indexOf(16)>=0?'pos':'vel',li:{}};
+  const ctx={P044:numOf('P044',60),P032:numOf('P032',60),mode:[numOf('P047',1),numOf('P049',5),numOf('P051',15)].indexOf(16)>=0?'pos':'vel',li:{},drv:drvOk(),P038:numOf('P038',3)};
   TIN.forEach(function(c){const n=rvNum(first[c]||'');if(n&&n.v===24&&!ctx.li[1])ctx.li[1]=BORNE_DE[c];if(n&&n.v===25&&!ctx.li[2])ctx.li[2]=BORNE_DE[c];});
   return ctx;
 }
@@ -4172,8 +4373,9 @@ function rvRead(p,raw,ctx){
   else{R=rvEval(p,raw,ctx);if(R.st==='bad'&&!/\d/.test(raw)&&!(n>=180&&n<=187)){R.st='nv';R.lines=['Falta el número: escribe el valor después del parámetro.'];}}
   R.fab='';
   if(R.val!==null&&(R.st==='ok'||R.st==='q')){
-    const d=p[3],dn=typeof d==='number'?d:(rvNum(String(d))||{}).v;
-    if(typeof R.val==='number'&&dn!==undefined)R.fab=R.val===dn?'si':'no';
+    const d=p[3],m0=/^(-?[\d.]+)\s*[A-Za-zµ°%]*\s*\(/.exec(String(d)),dd=ctx.drv?drvDef(p[0],ctx.drv):null;
+    const dn=dd!==null?dd:typeof d==='number'?d:m0?Number(m0[1]):(rvNum(String(d))||{}).v;
+    if(typeof R.val==='number'&&dn!==undefined)R.fab=Math.abs(R.val-dn)<1e-9?'si':'no';
     else if(typeof R.val==='string'&&typeof d==='string'&&d!=='')R.fab=R.val.replace(/\s/g,'').toLowerCase()===d.replace(/\s/g,'').toLowerCase()?'si':'no';
   }
   return R;
@@ -4224,9 +4426,10 @@ let RVLAST=null;
 function rvCard(row){
   const it=row.it,R=row.R;
   if(!R)return'<div class="pr rv bad"><div class="pr-h"><code>'+esc((it.letter||'')+it.num)+'</code><span class="tagx tg-bad">no existe</span></div><p>El PowerFlex 525 no tiene un parámetro '+it.num+'.</p></div>';
-  const p=it.p,code=p[0],def=rvDef(p),meta=[],err=R.st==='bad'||R.st==='nv';
+  const p=it.p,code=p[0],D=drvOk(),dd=D?drvDef(code,D):null,L=D?drvLim(code,D,3):null,def=dd!==null?dd.toFixed(L?L.dec:1)+' '+(L?L.unit:'')+', con tu variador':rvDef(p),meta=[],err=R.st==='bad'||R.st==='nv';
   if(def)meta.push('De fábrica <b>'+esc(def)+'</b>');
-  if(p[4]&&!p[7].length&&R.st!=='bad')meta.push('Rango <b>'+esc(p[4])+'</b>');
+  if(R.rg)meta.push('Rango con tu variador <b>'+esc(R.rg)+'</b>');
+  else if(p[4]&&!p[7].length&&R.st!=='bad')meta.push('Rango <b>'+esc(p[4])+'</b>');
   meta.push(mp(p[8]));
   return'<div class="pr rv '+R.st+'"><div class="pr-h"><code>'+code+' = '+esc(err?it.raw:R.shown)+'</code><b>'+esc(p[1])+'</b><span class="tagx tg-'+R.st+'">'+RV_TAG[R.st]+'</span>'
    +(R.fab==='no'?'<span class="tagx tg-chg">cambiado</span>':R.fab==='si'?'<span class="tagx">igual que de fábrica</span>':'')+'</div>'
@@ -4283,6 +4486,447 @@ ACTS.rv2sl=function(b){
 };
 ADOPTS.push(function(x){if(typeof x.rev==='string')state.x.rev=x.rev.slice(0,6000);});
 STARTS.push(function(){const ta=$('rvIn');if(ta)ta.value=state.x.rev||'';rRev();});
+
+/* ===== 33-equipo.js ===== */
+/* Módulo Tu equipo: lo que dicen las placas del variador, del motor y del reductor, y lo que se calcula con eso.
+   El modelo del variador lo usan también el revisor de valores, la búsqueda y Puesta en marcha.
+   La placa del motor (voltaje, frecuencia, corriente, rpm y polos) es la misma de Puesta en marcha: vive en ar(). */
+const EQ_KEYS=['drv','mp','mfp','meff','mfs','ri','reff','rtn','f','dia','rec','im','pm'];
+function eq(){
+  if(!state.x.eq||typeof state.x.eq!=='object')state.x.eq={};
+  const e=state.x.eq;EQ_KEYS.forEach(function(k){if(typeof e[k]!=='string')e[k]='';});
+  if(['hp','kw','cv'].indexOf(e.mu)<0)e.mu='hp';
+  return e;
+}
+ADOPTS.push(function(x){
+  const d=x.eq;if(!d||typeof d!=='object')return;const e=eq();
+  EQ_KEYS.forEach(function(k){if(typeof d[k]==='string')e[k]=d[k].slice(0,k==='drv'?24:10);});
+  if(['hp','kw','cv'].indexOf(d.mu)>=0)e.mu=d.mu;
+});
+
+/* ===== El variador: leer el número de catálogo =====
+   Familias PowerFlex por el principio del número. Las de la serie 520 y las tres anteriores salen del manual;
+   las demás, del catálogo de productos de Rockwell Automation. */
+const DRV_FAM={
+  '25A':['PowerFlex 523','El sencillo de la serie 520. Lo cubre el mismo manual, pero tiene menos bornes y le faltan las funciones que son solo del 525.'],
+  '25B':['PowerFlex 525','El de esta guía.'],
+  '25C':['PowerFlex 527','Trabaja solo con controladores Logix y se configura desde Studio 5000, no desde un teclado.'],
+  '22A':['PowerFlex 4','Compacto y sencillo, de la familia anterior a la serie 520.'],
+  '22B':['PowerFlex 40','Compacto, de la familia anterior a la serie 520.'],
+  '22C':['PowerFlex 400','Orientado a ventiladores y bombas.'],
+  '22D':['PowerFlex 40P','De la familia anterior a la serie 520, con control de lazo cerrado.'],
+  '22F':['PowerFlex 4M','Compacto, con cableado pasante.'],
+  '20A':['PowerFlex 70','De otra familia de PowerFlex.'],
+  '20B':['PowerFlex 700','De otra familia de PowerFlex.'],
+  '20F':['PowerFlex 753','De otra familia de PowerFlex.'],
+  '20G':['PowerFlex 755','De otra familia de PowerFlex.']
+};
+const DRV_OLDPG={'22A':189,'22B':190,'22D':191};
+const DRV_FUS={V:[23,24],A:[24,25],B:[25,26],D:[26,28],E:[29,29]};
+function fasesTxt(n){return n===1?'monofásica':'trifásica';}
+function hpTxt(x){return String(x);}
+function drvParse(text){
+  const src=String(text||'').trim(),raw=src.toUpperCase().replace(/[\s._]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-');
+  const R={src:src,kind:'',fam:'',name:'',about:'',errs:[],notes:[],ok:false};
+  if(!raw){R.kind='vacio';return R;}
+  const m=/^(\d\d[A-Z])-?(.*)$/.exec(raw);
+  if(!m||!DRV_FAM[m[1]]){R.kind='otro';return R;}
+  R.fam=m[1];R.name=DRV_FAM[R.fam][0];R.about=DRV_FAM[R.fam][1];
+  const t=m[2].replace(/-/g,''),v=t.charAt(0),c=t.slice(1,4);
+  if(R.fam==='25A'||R.fam==='25B'){
+    R.kind='520';R.is525=R.fam==='25B';
+    if(!v){R.notes.push('Sigue escribiendo: falta la letra del voltaje y la corriente.');return R;}
+    const V=DRV520[v];
+    if(!V){R.errs.push('«'+v+'» no es un voltaje de la serie 520. Las letras son V, A, B, D y E.');return R;}
+    R.volt=v;R.V=V;
+    if(c.length<3){R.notes.push('Sigue escribiendo: faltan los tres caracteres de la corriente.');return R;}
+    const r=V.r.filter(function(x){return x[0]===c;})[0];
+    if(!r){R.errs.push('«'+c+'» no está en la tabla del manual para '+V.in+' '+fasesTxt(V.f)+'. Las corrientes que hay: '+V.r.map(function(x){return x[0];}).join(', ')+'.');return R;}
+    R.code=c;R.r=r;R.amps=r[1];R.frame=r[2];R.hpn=r[3];R.kwn=r[4];R.hph=r[5];R.kwh=r[6];R.dual=r[3]!==r[5];
+    R.enc=t.charAt(4);R.him=t.charAt(5);R.emc=t.charAt(6);R.ver=t.charAt(7);R.full=t.length>=8;
+    R.norm=R.fam+'-'+v+c+t.slice(4,8);
+    if((r[7]&1)&&R.is525)R.errs.push('Con 1.6 A solo existe el PowerFlex 523, que empieza con 25A. Revisa las primeras letras o la corriente.');
+    if(R.enc&&R.enc!=='N')R.notes.push('El manual solo trae el envolvente N. «'+R.enc+'» no está en su tabla.');
+    if(R.him&&R.him!=='1')R.notes.push('En la posición del módulo de interfaz el manual solo trae el 1.');
+    if(R.emc&&R.emc!=='0'&&R.emc!=='1')R.notes.push('En la posición del filtro va un 0, sin filtro, o un 1, con filtro.');
+    if(R.ver&&R.ver!=='4')R.notes.push('En la última posición el manual solo trae el 4.');
+    if(R.emc==='1'&&!(r[7]&4))R.notes.push('El manual no lista esta clasificación con filtro EMC integrado.');
+    if(R.emc==='0'&&(r[7]&8))R.notes.push('El manual solo lista esta clasificación con filtro: '+R.fam+'-'+v+c+'N114.');
+    if((r[7]&2)&&R.emc!=='1')R.notes.push('Esta clasificación no lleva ventilador en el disipador.');
+    if(!R.full)R.notes.push('Faltan los últimos caracteres: envolvente, módulo de interfaz, filtro y versión. No cambian los límites.');
+    if(t.length>8)R.notes.push('Sobran caracteres al final: el número tiene doce, sin contar el guion.');
+    R.ok=!R.errs.length;
+    return R;
+  }
+  if(DRV_OLDPG[R.fam]){
+    R.kind='viejo';R.page=DRV_OLDPG[R.fam];
+    const V=DRV520[v],o=DRVOLD[R.fam+'-'+v+c];
+    if(V){R.volt=v;R.V=V;}
+    if(o){R.hp=o[0];R.kw=o[1];R.frame=o[2];R.ok=true;
+      /* el 525 de ese voltaje y esa potencia, si existe */
+      const e=V.r.filter(function(x){return x[5]===o[0]&&!(x[7]&1);})[0];
+      if(e)R.equiv='25B-'+v+e[0]+'N1'+((e[7]&8)?'1':'0')+'4';
+    }else if(c.length===3)R.notes.push('Ese número no está en la tabla del manual.');
+    return R;
+  }
+  R.kind='fam';return R;
+}
+let DRVC={k:null,v:null};
+function drvCur(){const k=eq().drv;if(DRVC.k!==k)DRVC={k:k,v:drvParse(k)};return DRVC.v;}
+/* El variador escrito, solo si es de la serie 520 y se le conoce la corriente */
+function drvOk(){const D=drvCur();return D.kind==='520'&&D.ok?D:null;}
+function drvPot(D){return D.dual?'servicio normal '+hpTxt(D.hpn)+' HP ('+D.kwn+' kW), servicio pesado '+hpTxt(D.hph)+' HP ('+D.kwh+' kW)':hpTxt(D.hph)+' HP ('+D.kwh+' kW)';}
+function drvShort(D){
+  if(D.kind==='520'&&D.r)return D.name+' · '+D.V.in+' '+fasesTxt(D.V.f)+' · '+D.amps.toFixed(1)+' A · '+(D.dual?hpTxt(D.hpn)+' o '+hpTxt(D.hph):hpTxt(D.hph))+' HP';
+  if(D.kind==='viejo'&&D.ok)return D.name+' · '+D.V.in+' '+fasesTxt(D.V.f)+' · '+hpTxt(D.hp)+' HP';
+  return D.name||'';
+}
+/* El voltaje de placa del motor que el variador acepta. El manual dice «volts nominales del variador» sin dar la cifra:
+   hasta sure es seguro; entre sure y top no se puede asegurar; por encima de top, no. En los de 600 V depende de P038. */
+function drvVmax(D,p038){
+  if(D.volt==='D')return{sure:460,top:480};
+  if(D.volt==='E')return p038===2?{sure:460,top:480}:{sure:575,top:600};
+  return{sure:230,top:240};
+}
+/* Los límites que dependen del modelo. Devuelve {min, max, dec, unit, soft:{max, txt}} o nada si ese parámetro no depende del modelo */
+function drvLim(code,D,p038){
+  const A=D.amps,r=function(x,d){const k=Math.pow(10,d);return Math.round(x*k+1e-7)/k;};
+  switch(code){
+    case'P033':case'A486':case'A488':return{min:0,max:r(A*2,2),dec:1,unit:'A',why:'el doble de la corriente del variador'};
+    case'P034':return{min:0.1,max:r(A*2,2),dec:1,unit:'A',why:'el doble de la corriente del variador'};
+    case'A490':return{min:0,max:A,dec:1,unit:'A',why:'la corriente del variador'};
+    case'A497':return{min:0,max:r(A*1.4,3),dec:2,unit:'A',why:'el 140% de la corriente del variador'};
+    case'A435':return{min:0,max:r(A*1.8,3),dec:2,unit:'A',why:'el 180% de la corriente del variador'};
+    case'A484':case'A485':
+      if(!D.dual)return{min:0,max:r(A*1.8,2),dec:1,unit:'A',why:'el 180% de la corriente del variador, que es de servicio pesado'};
+      return{min:0,max:r(A*1.5,2),dec:1,unit:'A',why:'el 150% de la corriente del variador, el tope en servicio normal',
+        soft:{max:r(A*1.8,2),txt:'Pasa del 150% de la corriente del variador, que es el tope en servicio normal. El manual da 180% en servicio pesado, y este modelo tiene las dos clasificaciones: aquí no se puede asegurar.'}};
+    case'P037':return{min:0,max:D.kwn,dec:2,unit:'kW',why:'la potencia del variador'};
+    case'P031':{const v=drvVmax(D,p038);return{min:D.V.min,max:v.sure,dec:0,unit:'V',why:'el voltaje del variador',
+      soft:{max:v.top,txt:'Entre '+v.sure+' y '+v.top+' V el manual no deja claro el tope: dice «volts nominales del variador» sin dar la cifra. Aquí no se puede asegurar.'}};}
+    case'A534':return{min:D.V.min,max:D.V.amax,dec:0,unit:'V',why:'el máximo para un variador de esta clase de voltaje'};
+  }
+  return null;
+}
+function drvLimTxt(L){const d=L.dec,mx=L.max%1&&d===0?String(L.max):L.max.toFixed(d);return(L.min%1&&d===0?String(L.min):L.min.toFixed(d))+' a '+mx+' '+L.unit+(L.soft?' (hasta '+L.soft.max.toFixed(d)+' sin poder asegurarlo)':'');}
+/* El valor de fábrica, cuando el modelo lo deja saber sin duda */
+function drvDef(code,D){
+  const exact=function(x,d){const k=Math.pow(10,d),y=x*k;return Math.abs(y-Math.round(y))<1e-6?Math.round(y)/k:null;};
+  if(code==='P033')return D.amps;
+  if(code==='A484'&&!D.dual)return exact(D.amps*1.5,1);
+  if(code==='A435')return exact(D.amps*0.05,2);
+  return null;
+}
+const DRV_DEP=['P031','P033','P034','P037','A435','A484','A485','A486','A488','A490','A497','A534'];
+
+function drvHTML(D,short){
+  if(D.kind==='vacio')return'';
+  if(D.kind==='otro')return'<p class="warn">No reconozco ese número como un PowerFlex. Los de la serie 520 empiezan con <code>25A</code> (523) o <code>25B</code> (525), como <code>25B-D4P0N104</code>.</p>';
+  let h='<p class="res-k">'+esc(D.name)+'</p>';
+  if(D.kind==='fam')return h+'<p>'+esc(D.about)+'</p><p class="warn">Esta guía es del PowerFlex 525: los parámetros de un '+esc(D.name)+' no son los mismos. Busca el manual de ese variador.</p>';
+  if(D.kind==='viejo'){
+    h+='<p>'+esc(D.about)+'</p>';
+    if(D.ok)h+='<ul class="wire te-w"><li><b>Entrada</b><span>'+D.V.in+', '+fasesTxt(D.V.f)+'</span></li><li><b>Potencia</b><span>'+hpTxt(D.hp)+' HP ('+D.kw+' kW)</span></li><li><b>Bastidor</b><span>'+D.frame+', el de ese variador</span></li></ul>';
+    D.notes.forEach(function(x){h+='<p class="muted">'+esc(x)+'</p>';});
+    h+='<p class="warn">Esta guía es del PowerFlex 525: los parámetros de un '+esc(D.name)+' no son los mismos.</p>'
+     +'<p>El manual del 525 lo trae en la tabla de placas adaptadoras, para montar un variador de la serie 520 en su lugar. '+mp(D.page)+'</p>'
+     +(D.equiv?'<p>En el 525, ese voltaje y esa potencia son el <code>'+D.equiv+'</code>. <button type="button" class="lnk" data-act="eqUse" data-v="'+D.equiv+'" data-go="1">Ver ese modelo</button></p>':'');
+    return h;
+  }
+  /* serie 520 */
+  D.errs.forEach(function(x){h+='<p class="warn">'+esc(x)+'</p>';});
+  if(!D.r){D.notes.forEach(function(x){h+='<p class="muted">'+esc(x)+'</p>';});return h;}
+  h+='<ul class="wire te-w"><li><b>Entrada</b><span>'+D.V.in+', '+fasesTxt(D.V.f)+'. Admite de '+D.V.lim[0]+' a '+D.V.lim[1]+' V</span></li>'
+   +'<li><b>Salida</b><span>Trifásica, de 0 a '+D.V.out+' V</span></li>'
+   +'<li><b>Corriente</b><span>'+D.amps.toFixed(1)+' A de salida</span></li>'
+   +'<li><b>Potencia</b><span>'+cap(drvPot(D))+'</span></li>'
+   +'<li><b>Bastidor</b><span>'+D.frame+'</span></li>'
+   +(D.enc==='N'?'<li><b>Envolvente</b><span>IP20, abierto</span></li>':'')
+   +(D.emc==='0'||D.emc==='1'?'<li><b>Filtro EMC</b><span>'+(D.emc==='1'?'Con filtro integrado':'Sin filtro')+'</span></li>':'')+'</ul>';
+  if(!D.is525)h+='<p class="warn">Es un PowerFlex 523. Los límites de corriente y de voltaje valen igual, pero esta guía es del 525: el 523 no tiene StepLogic, posicionamiento, EtherNet/IP integrado ni función de seguridad, y trae menos bornes.</p>';
+  if(D.dual)h+='<p class="muted">Servicio normal: aguanta 110% de su corriente por 60 s. Servicio pesado: 150% por 60 s. Con la misma corriente de salida, mueve un motor más grande en servicio normal.</p>';
+  D.notes.forEach(function(x){h+='<p class="muted">'+esc(x)+'</p>';});
+  if(short)return h;
+  if(D.ok){
+    h+='<details class="acc"><summary>Con este modelo se comprueban 12 parámetros</summary><ul class="wire">'
+     +[['P031','Voltaje de placa del motor'],['P033','Corriente de sobrecarga'],['P034','Corriente a plena carga'],['P037','Potencia del motor'],['A435','Freno de CC'],['A484','Límite de corriente 1'],['A485','Límite de corriente 2'],['A486','Pin de cizalla 1'],['A488','Pin de cizalla 2'],['A490','Pérdida de carga'],['A497','Corriente de flujo'],['A534','Voltaje máximo']]
+      .map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+': '+drvLimTxt(drvLim(x[0],D,3))+'</span></li>';}).join('')+'</ul>'
+     +'<p class="muted">Salen de la corriente, el voltaje y la potencia del variador, con las reglas que da el manual en cada parámetro. Escribe tus valores en <a href="#pa-revisar">Revisar valores</a>.</p></details>'
+     +'<p class="g">Este modelo en el manual</p><p class="pr-m"><span>Clasificaciones: '+mp(183,184)+'</span><span>Fusibles e interruptores: '+mp(DRV_FUS[D.volt][0],DRV_FUS[D.volt][1]===DRV_FUS[D.volt][0]?undefined:DRV_FUS[D.volt][1])+'</span><span>Resistencia de frenado: '+mp(184,185)+'</span><span>Dimensiones: '+mp(196,200)+'</span></p>';
+  }
+  return h;
+}
+/* Cómo se lee el número, posición por posición, con lo escrito marcado */
+function drvPartsHTML(D){
+  const has=D.kind==='520'&&D.r,row=function(pos,val,what,note){return'<tr><td>'+pos+'</td><td><code>'+esc(val||'·')+'</code></td><td><b>'+what+'</b>'+(note?'<br>'+note:'')+'</td></tr>';};
+  const V=has?D.V:null;
+  return'<table class="tbl te-t"><thead><tr><th>Posición</th><th>'+(has?'En el tuyo':'Ejemplo')+'</th><th>Qué dice</th></tr></thead><tbody>'
+   +row('1 a 3',has?D.fam:'25B','Familia',has?esc(D.name):'25A es PowerFlex 523 y 25B es PowerFlex 525')
+   +row('5',has?D.volt:'D','Voltaje y fases de entrada',has?V.cat+' V, '+fasesTxt(V.f):'V 120 V monofásica · A 240 V monofásica · B 240 V trifásica · D 480 V trifásica · E 600 V trifásica')
+   +row('6 a 8',has?D.code:'4P0','Corriente de salida',has?D.amps.toFixed(1)+' A. La P hace de punto decimal':'4P0 son 4.0 A. La P hace de punto decimal. En los de tres cifras, mira la tabla: 010 son 10.5 A')
+   +row('9',has?D.enc:'N','Envolvente','N es IP20, abierto')
+   +row('10',has?D.him:'1','Módulo de interfaz','1 es el estándar')
+   +row('11',has?D.emc:'0','Filtro EMC','0 sin filtro · 1 con filtro')
+   +row('12',has?D.ver:'4','Versión','4 es la estándar')
+   +'</tbody></table><p class="muted">La posición 4 es el guion. El número está en la placa del variador. '+mp(14)+'</p>';
+}
+function drvFamHTML(){
+  return'<table class="tbl te-t"><thead><tr><th>Empieza con</th><th>Es un</th><th>En corto</th></tr></thead><tbody>'
+   +['25B','25A','25C','22A','22B','22D','22C','22F'].map(function(k){return'<tr><td><code>'+k+'</code></td><td><b>'+esc(DRV_FAM[k][0])+'</b></td><td>'+esc(DRV_FAM[k][1])+'</td></tr>';}).join('')
+   +'<tr><td><code>20A</code> <code>20B</code><br><code>20F</code> <code>20G</code></td><td><b>PowerFlex 70, 700, 753 y 755</b></td><td>Otras familias de PowerFlex.</td></tr>'
+   +'</tbody></table><p class="muted">Los de la serie 520 y los PowerFlex 4, 40 y 40P salen del manual del 525. Los demás nombres son los del catálogo de Rockwell Automation. Esta guía solo cubre el 525.</p>';
+}
+
+/* ===== Motor, reductor y carga: las cuentas ===== */
+function eqNum(s,min,max){const t=String(s||'').trim().replace(',','.');if(t==='')return null;const x=Number(t);return isFinite(x)&&x>=min&&x<=max?x:NaN;}
+function isN(x){return typeof x==='number'&&!isNaN(x);}
+/* Relación del reductor: «20», «20:1», «1:20» o las rpm de entrada y salida, «1750/87» */
+function eqRatio(s){
+  const t=String(s||'').trim().replace(/,/g,'.');if(t==='')return null;
+  const m=/^([\d.]+)\s*(?:[:\/]|a)\s*([\d.]+)$/i.exec(t);let r;
+  if(m){const a=Number(m[1]),b=Number(m[2]);if(!isFinite(a)||!isFinite(b)||a<=0||b<=0)return NaN;r=a/b;if(r<1)r=1/r;}
+  else{r=Number(t);if(!isFinite(r))return NaN;}
+  return r>=1&&r<=100000?r:NaN;
+}
+function nR(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):nA(x);}
+function nA(x){const a=Math.abs(x);return a>=1000?x.toFixed(0):a>=100?x.toFixed(0):a>=10?x.toFixed(1):a>=1?x.toFixed(2):x.toFixed(3);}
+const EQ_UN={hp:['HP',0.7457],kw:['kW',1],cv:['CV',0.7355]};
+function eqCalc(){
+  const o=ar(),e=eq(),D=drvOk(),M={D:D,w:[],bad:{}};let sec='m'; /* de qué bloque es cada aviso: m motor · d motor frente al variador · r reductor · c carga */
+  const w=function(st,txt){M.w.push({st:st,txt:txt,sec:sec});};
+  const rd=function(k,s,min,max,what){const x=eqNum(s,min,max);if(x!==x){M.bad[k]=1;w('bad',what);return null;}return x;};
+  M.P=rd('mp',e.mp,0.01,3000,'La potencia no parece válida.');
+  M.V=rd('v',o.v,10,1000,'El voltaje de placa no parece válido.');
+  M.I=rd('a',o.a,0.1,2000,'La corriente de placa no parece válida.');
+  M.fb=rd('hz',o.hz,15,500,'La frecuencia de placa va de 15 a 500 Hz.');
+  M.n=rd('rpm',o.rpm,1,24000,'Las rpm de placa no parecen válidas.');
+  M.fp=rd('mfp',e.mfp,0.1,1,'El factor de potencia va entre 0.1 y 1, por ejemplo 0.82.');
+  M.eta=rd('meff',e.meff,10,100,'El rendimiento va en porcentaje, por ejemplo 85.');
+  M.fs=rd('mfs',e.mfs,1,2,'El factor de servicio suele ir de 1.0 a 1.5.');
+  M.kw=isN(M.P)?M.P*EQ_UN[e.mu][1]:null;M.hp=M.kw!==null?M.kw/0.7457:null;
+  /* polos, velocidad síncrona y deslizamiento */
+  if(isN(M.fb)&&isN(M.n)){
+    const pp=Math.floor(60*M.fb/M.n+1e-9);
+    if(pp<1){M.bad.rpm=1;w('bad','A '+M.fb+' Hz ningún motor pasa de '+Math.round(60*M.fb)+' rpm. Revisa las rpm o la frecuencia de la placa.');}
+    else{
+      M.polos=2*pp;M.ns=120*M.fb/M.polos;M.srpm=M.ns-M.n;M.s=M.srpm/M.ns;
+      if(M.srpm<0.5)w('warn','Eso es la velocidad síncrona. La placa suele dar un poco menos, por ejemplo 1750 en vez de 1800: con ese dato se calcula el deslizamiento.');
+      else if(M.s>0.12)w('warn','El deslizamiento sale de '+(M.s*100).toFixed(0)+'%, muy alto. Revisa las rpm y si la placa es de 50 o de 60 Hz.');
+      const po=eqNum(o.polos,2,40);
+      if(isN(po)&&po!==M.polos)w('warn','Con '+M.n+' rpm a '+M.fb+' Hz el motor es de '+M.polos+' polos, y en Puesta en marcha P035 dice '+po+'.');
+    }
+  }
+  if(M.kw!==null&&isN(M.n))M.T=9549.3*M.kw/M.n;
+  /* potencia eléctrica y coherencia de la placa */
+  if(M.kw!==null&&isN(M.V)&&isN(M.I)){
+    const sv=Math.sqrt(3)*M.V*M.I/1000; /* potencia aparente, kVA */
+    M.kva=sv;M.k=M.kw/sv; /* k = factor de potencia × rendimiento */
+    if(M.k>0.97)w('bad','Esos datos no concuerdan: con '+M.V+' V y '+M.I+' A el motor no puede dar '+nA(M.kw)+' kW en el eje. Revisa el voltaje, la corriente o la potencia.');
+    else if(M.k<0.3)w('warn','Con '+M.V+' V y '+M.I+' A, '+nA(M.kw)+' kW es poca potencia: revisa los datos. Si el motor es de doble voltaje, usa la corriente de la conexión que tiene.');
+    if(isN(M.fp)){M.pin=sv*M.fp;M.etaCalc=M.kw/M.pin;
+      if(isN(M.eta)){const ic=M.kw*1000/(Math.sqrt(3)*M.V*M.fp*M.eta/100);M.ical=ic;
+        if(Math.abs(ic-M.I)/M.I>0.15)w('warn','Con ese factor de potencia y ese rendimiento la corriente saldría de '+nA(ic)+' A, y la placa dice '+M.I+' A. Revisa los datos.');}
+      else if(M.etaCalc>1)w('bad','Con ese factor de potencia el rendimiento saldría mayor que 100%. Revisa los datos.');}
+  }
+  /* el motor frente al variador */
+  sec='d';
+  if(D){
+    if(isN(M.I)){
+      if(M.I>D.amps+1e-9)w('bad','El motor pide '+M.I+' A a plena carga y el variador da '+D.amps.toFixed(1)+' A: se queda corto.');
+      else w('ok','Corriente: el motor pide '+M.I+' A y el variador da '+D.amps.toFixed(1)+' A.');
+    }
+    if(M.kw!==null){
+      if(M.kw>D.kwn*1.05)w('bad','El motor es de '+nA(M.kw)+' kW y el variador llega a '+D.kwn+' kW: el motor es más grande que el variador.');
+      else if(D.dual&&M.kw>D.kwh*1.05)w('warn','Con '+nA(M.kw)+' kW el motor entra solo en servicio normal: el variador aguanta 110% por 60 s, no 150%. Para una carga de arranque duro hace falta el variador siguiente.');
+      else w('ok','Potencia: el motor es de '+nA(M.kw)+' kW y el variador llega a '+D.kwn+' kW.');
+    }
+    if(isN(M.V)){
+      const vm=drvVmax(D,3);
+      if(M.V>vm.top)w('bad','La placa dice '+M.V+' V y este variador se alimenta con '+D.V.in+': no puede entregar ese voltaje. Si el motor es de doble voltaje, conéctalo para el voltaje bajo y escribe ese dato.');
+      else if(M.V<D.V.out*0.6)w('warn','El motor es de '+M.V+' V y el variador de '+D.V.cat+' V. Antes de energizar, confirma la conexión del motor: doble voltaje, estrella o triángulo.');
+    }
+  }
+  /* reductor */
+  sec='r';
+  M.i=eqRatio(e.ri);if(M.i!==M.i){M.bad.ri=1;w('bad','No entendí la relación. Escribe 20, 20:1 o las rpm de entrada y salida, como 1750/87.');M.i=null;}
+  M.er=rd('reff',e.reff,10,100,'El rendimiento del reductor va en porcentaje, por ejemplo 90.');
+  M.tn=rd('rtn',e.rtn,0.1,1e7,'El torque nominal del reductor no parece válido.');
+  M.ke=isN(M.er)?M.er/100:1;
+  if(M.i&&isN(M.n)){M.n2=M.n/M.i;if(isN(M.T)){M.T2=M.T*M.i*M.ke;
+    if(isN(M.tn)){M.sf=M.tn/M.T2;
+      if(M.sf<1)w('bad','El motor, a su torque nominal, pone '+nA(M.T2)+' N·m en la salida del reductor, y su placa dice '+M.tn+' N·m. El reductor queda chico: factor de servicio '+M.sf.toFixed(2)+'.');
+      else w('ok','Reductor: el motor le pone '+nA(M.T2)+' N·m de los '+M.tn+' N·m de su placa. Factor de servicio '+M.sf.toFixed(2)+'.');}}}
+  /* punto de trabajo: la frecuencia que da el variador */
+  sec='c';
+  M.f=rd('f',e.f,0.1,500,'La frecuencia de trabajo va de 0.1 a 500 Hz.');
+  if(M.f===null&&isN(M.fb)&&!M.bad.f)M.f=M.fb;
+  if(isN(M.f)&&M.polos&&isN(M.fb)){
+    M.nf=Math.max(0,120*M.f/M.polos-M.srpm); /* velocidad del motor a plena carga: el deslizamiento en rpm se mantiene */
+    M.up=M.f>M.fb+1e-9; /* por encima de la frecuencia de placa el par baja */
+    if(isN(M.T)){M.Tf=M.up?M.T*M.fb/M.f:M.T;M.kwf=M.up?M.kw:M.kw*M.f/M.fb;}
+    if(M.i){M.n2f=M.nf/M.i;if(isN(M.Tf))M.T2f=M.Tf*M.i*M.ke;}
+  }
+  M.dia=rd('dia',e.dia,1,20000,'El diámetro va en milímetros.');
+  M.rec=rd('rec',e.rec,0.001,100000,'El recorrido va en metros.');
+  const nOut=M.i?M.n2f:M.nf,tOut=M.i?M.T2f:M.Tf; /* sin reductor, el tambor va en el eje del motor */
+  if(isN(M.dia)&&isN(nOut)){M.v=Math.PI*M.dia/1000*nOut/60;if(isN(tOut))M.F=2*tOut/(M.dia/1000);
+    if(isN(M.rec)&&M.v>0){M.tr=M.rec/M.v;
+      /* con las rampas de Puesta en marcha: tiempo de más = media rampa de subida más media de bajada */
+      const acc=eqNum(o.acc,0,600),dec=eqNum(o.dec,0,600),fm=eqNum(o.fmax,1,500);
+      if(isN(acc)&&isN(dec)&&isN(fm)&&isN(M.f)){const ta=acc*M.f/fm,td=dec*M.f/fm;if(M.rec>=M.v*(ta+td)/2){M.trr=M.tr+(ta+td)/2;M.ta=ta;M.td=td;}else M.corto=true;}}}
+  /* qué tan cargado está: lo que se lee en el variador */
+  M.im=rd('im',e.im,0,5000,'La corriente medida no parece válida.');
+  M.pm=rd('pm',e.pm,0,5000,'La potencia medida no parece válida.');
+  if(isN(M.im)&&isN(M.I))M.ci=M.im/M.I;
+  if(isN(M.im)&&D)M.cd=M.im/D.amps;
+  if(isN(M.pm)&&M.kw!==null){M.eu=isN(M.eta)?M.eta/100:1;M.psh=M.pm*M.eu; /* potencia en el eje, aproximada */
+    if(isN(M.nf)&&M.nf>0){M.Tm=9549.3*M.psh/M.nf;if(isN(M.T))M.ct=M.Tm/M.T;if(M.i){M.T2m=M.Tm*M.i*M.ke;if(isN(M.dia))M.Fm=2*M.T2m/(M.dia/1000);}}}
+  return M;
+}
+function eqWarns(M,only){return M.w.filter(function(x){return!only||only.indexOf(x.st)>=0;}).map(function(x){return'<li class="'+x.st+'">'+esc(x.txt)+'</li>';}).join('');}
+function kgf(n){return n/9.80665;}
+/* Los siete parámetros de la placa, como lista para el variador */
+function eqParList(M){
+  const L=[];
+  L.push(['P031',isN(M.V)?M.V.toFixed(0):'placa','Voltaje de placa']);
+  L.push(['P032',isN(M.fb)?M.fb.toFixed(0):'placa','Frecuencia de placa']);
+  L.push(['P033',isN(M.I)?M.I.toFixed(1):'placa','Corriente de sobrecarga: protege el motor']);
+  L.push(['P034',isN(M.I)?M.I.toFixed(1):'placa','Corriente a plena carga']);
+  L.push(['P035',M.polos?String(M.polos):'placa','Polos']);
+  L.push(['P036',isN(M.n)?M.n.toFixed(0):'placa','RPM de placa']);
+  L.push(['P037',M.kw!==null?M.kw.toFixed(2):'placa','Potencia de placa, en kW']);
+  return L;
+}
+function eqParText(M){return eqParList(M).map(function(p){return p[0]+' = '+p[1];}).join('\n');}
+
+/* ===== Dibujo en pantalla ===== */
+function rEqDrv(){
+  const D=drvCur(),box=$('eqDrvOut');
+  if(box){const h=drvHTML(D,false);box.innerHTML=h?'<div class="res">'+h+'</div>':'';}
+  const pb=$('eqDrvParts');if(pb)pb.innerHTML=drvPartsHTML(D);
+  /* la misma casilla, en el revisor de valores */
+  const rb=$('rvDrvOut');
+  if(rb)rb.innerHTML=D.kind==='vacio'?'Con el modelo se comprueban también las corrientes, los voltajes y la potencia, que dependen del tamaño del variador.'
+    :D.kind==='520'&&D.ok?'<b>'+esc(drvShort(D))+'.</b> Con esto se comprueban '+DRV_DEP.slice(0,4).join(', ')+' y otros ocho. <a href="#eq-variador">Ver todo lo que dice</a>'
+    :D.kind==='520'?esc(D.errs[0]||D.notes[0]||'')+' <a href="#eq-variador">Cómo se lee el número</a>'
+    :D.kind==='otro'?'No reconozco ese número. Los del 525 empiezan con 25B, como 25B-D4P0N104.'
+    :'<b>'+esc(drvShort(D))+'.</b> No es de la serie 520: sus límites no se pueden comprobar aquí. <a href="#eq-variador">Ver qué es</a>';
+}
+function rEqMot(M){
+  const box=$('eqMotOut');if(!box)return;const e=eq();let h='';
+  if(isN(M.T)){
+    h+='<p class="res-k">Torque nominal: '+nA(M.T)+' N·m</p><p class="muted">'+nA(M.T*0.737562)+' lb·ft · '+nA(kgf(M.T))+' kgf·m. Sale de 9550 × '+nA(M.kw)+' kW ÷ '+M.n+' rpm.</p>';
+  }
+  const L=[];
+  if(M.kw!==null)L.push(['Potencia',e.mu==='kw'?nA(M.kw)+' kW = '+nA(M.hp)+' HP':M.P+' '+EQ_UN[e.mu][0]+' = '+nA(M.kw)+' kW']);
+  if(M.polos)L.push(['Polos',M.polos+', con velocidad síncrona de '+M.ns.toFixed(0)+' rpm']);
+  if(M.polos&&M.srpm>=0.5)L.push(['Deslizamiento',M.srpm.toFixed(0)+' rpm: '+(M.s*100).toFixed(1)+'%, o '+(M.s*M.fb).toFixed(2)+' Hz']);
+  if(isN(M.pin))L.push(['Potencia eléctrica',nA(M.pin)+' kW a plena carga'+(isN(M.eta)?'':' · rendimiento calculado '+(M.etaCalc*100).toFixed(0)+'%')]);
+  else if(isN(M.k)&&M.k<=0.97)L.push(['fp × rendimiento',M.k.toFixed(2)+': lo que resulta de la potencia, el voltaje y la corriente']);
+  if(isN(M.fs)&&isN(M.I)&&M.fs>1)L.push(['Con factor de servicio',nA(M.I*M.fs)+' A como máximo sostenido, según el fabricante del motor']);
+  if(L.length)h+='<ul class="wire te-w">'+L.map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>';
+  if(!h)h='<p class="muted">Escribe la potencia y las rpm para ver el torque. Con el voltaje y la corriente se revisa que la placa concuerde y que el variador alcance.</p>';
+  box.innerHTML=h;
+}
+function rEqRed(M){
+  const box=$('eqRedOut');if(!box)return;let h='';
+  if(M.i){
+    const L=[['Relación',nR(M.i)+' a 1']];
+    if(isN(M.n2))L.push(['Salida, a rpm de placa',nA(M.n2)+' rpm'+(isN(M.T2)?' · '+nA(M.T2)+' N·m'+(isN(M.er)?'':' sin contar pérdidas'):'')]);
+    if(isN(M.T2))L.push(['En otras unidades',nA(M.T2*0.737562)+' lb·ft · '+nA(kgf(M.T2))+' kgf·m']);
+    if(isN(M.sf))L.push(['Frente a su placa',nA(M.T2)+' de '+M.tn+' N·m: '+(100/M.sf).toFixed(0)+'%']);
+    h='<ul class="wire te-w">'+L.map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>'
+     +'<p class="muted">El reductor baja la velocidad y sube el torque en la misma proporción, menos lo que pierde'+(isN(M.er)?'':'. Sin el rendimiento, el torque que sale aquí es el tope teórico: el real es algo menor')+'.</p>';
+  }else h='<p class="muted">Sin reductor, deja esto vacío: las cuentas de abajo se hacen en el eje del motor.</p>';
+  box.innerHTML=h;
+}
+function rEqCarga(M){
+  const box=$('eqCargaOut');if(!box)return;const e=eq();let h='';
+  const fi=$('eqF');if(fi&&isN(M.fb))fi.placeholder=M.fb.toFixed(0);
+  if(isN(M.nf)){
+    /* la cadena completa, de un vistazo */
+    const C=[['Variador',M.f.toFixed(M.f%1?1:0)+' Hz',''],['Motor',M.nf.toFixed(0)+' rpm',isN(M.Tf)?nA(M.Tf)+' N·m':'']];
+    if(M.i)C.push(['Reductor ÷'+nR(M.i),nA(M.n2f)+' rpm',isN(M.T2f)?nA(M.T2f)+' N·m':'']);
+    if(isN(M.v))C.push(['Ø '+M.dia+' mm',nA(M.v)+' m/s',isN(M.F)?nA(kgf(M.F))+' kgf':'']);
+    h+='<ol class="te-chain" aria-label="De la frecuencia a la carga">'+C.map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(x[2]?'<span>'+x[2]+'</span>':'')+'</li>';}).join('')+'</ol>';
+    const L=[];
+    L.push(['Motor a '+M.f.toFixed(M.f%1?1:0)+' Hz','cerca de '+M.nf.toFixed(0)+' rpm a plena carga'+(isN(M.Tf)?' · torque disponible '+nA(M.Tf)+' N·m · potencia '+nA(M.kwf)+' kW':'')]);
+    if(M.i&&isN(M.n2f))L.push(['Salida del reductor',nA(M.n2f)+' rpm'+(isN(M.T2f)?' · '+nA(M.T2f)+' N·m':'')]);
+    if(isN(M.v))L.push(['Velocidad lineal',nA(M.v)+' m/s, que son '+nA(M.v*60)+' m/min']);
+    if(isN(M.F))L.push(['Fuerza disponible',nA(M.F)+' N: unos '+nA(kgf(M.F))+' kgf en el borde del tambor o del piñón']);
+    if(isN(M.tr))L.push(['Recorrer '+M.rec+' m',nA(M.tr)+' s a esa velocidad'+(isN(M.trr)?'. Con las rampas de Puesta en marcha, cerca de '+nA(M.trr)+' s':M.corto?'. El recorrido es más corto que las rampas: no llega a esa velocidad':'')]);
+    h+='<ul class="wire te-w">'+L.map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>';
+    h+='<p class="muted">'+(M.up?'Por encima de la frecuencia de placa el variador ya no puede subir el voltaje: el torque disponible baja en la misma proporción que sube la frecuencia, y la potencia se mantiene.':'Hasta la frecuencia de placa el torque disponible se mantiene y la potencia sube con la frecuencia.')+' La fuerza es la que hay con el motor a su torque nominal: no cuenta rozamientos ni el margen que pida la máquina.</p>';
+  }else h='<p class="muted">Con la frecuencia, las rpm y la potencia del motor sale la velocidad y el torque a cualquier frecuencia del variador.</p>';
+  box.innerHTML=h;
+  /* qué tan cargado está */
+  const lb=$('eqLoadOut');if(!lb)return;let g='';const L2=[];
+  if(isN(M.ci))L2.push(['Por corriente',(M.ci*100).toFixed(0)+'% de la corriente de placa'+(isN(M.cd)?' · '+(M.cd*100).toFixed(0)+'% de la del variador':'')]);
+  if(isN(M.ct))L2.push(['Por potencia','unos '+nA(M.Tm)+' N·m en el eje: '+(M.ct*100).toFixed(0)+'% del torque nominal'+(M.eu===1?', sin descontar las pérdidas del motor':'')]);
+  if(isN(M.T2m))L2.push(['En la salida del reductor','unos '+nA(M.T2m)+' N·m'+(isN(M.Fm)?' · '+nA(kgf(M.Fm))+' kgf en el borde':'')]);
+  if(L2.length){
+    g='<ul class="wire te-w">'+L2.map(function(x){return'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>';
+    if(isN(M.ci)&&M.ci>1)g+='<p class="warn">Pasa de la corriente de placa. Con <code>P033</code> en ese valor, si se mantiene el variador termina en F007, sobrecarga del motor.</p>';
+    g+='<p class="muted">Son aproximaciones. La corriente exagera la carga cuando el motor va casi vacío, porque una parte solo lo magnetiza. La cuenta por potencia usa la frecuencia de trabajo de arriba: pon la que marca <code>b001</code>.</p>';
+  }else g='<p class="muted">Con el variador en marcha, lee <code>b003</code>, la corriente de salida, y <code>b017</code>, la potencia de salida, y escríbelas aquí.</p>';
+  lb.innerHTML=g;
+}
+function rEqPar(M){
+  const box=$('eqParOut');if(!box)return;
+  const P=eqParList(M),A=rvReadAll(rvParse(eqParText(M)).items);
+  let h='<ul class="wire ap-p">'+P.map(function(p,i){const R=A.rows[i].R,tag=R.st==='np'?'<span class="tagx tg-np">falta el dato</span>':R.st==='bad'?'<span class="tagx tg-bad">no válido</span>':R.st==='q'?'<span class="tagx tg-q">sin poder comprobar</span>':'<span class="tagx tg-ok">válido</span>';
+    return'<li><b>'+p[0]+' = '+esc(R.st==='np'?'?':R.shown)+'</b><span>'+p[2]+' '+tag+(R.st==='bad'||R.st==='q'?'<br>'+R.lines.concat(R.notes.map(esc)).join(' '):'')+'</span></li>';}).join('')+'</ul>';
+  const ws=eqWarns(M,['bad','warn','ok']);
+  if(ws)h+='<p class="g">Lo que se ve al juntar las placas</p><ul class="rvc">'+ws+'</ul>';
+  if(!M.D)h+='<p class="muted">Sin el modelo del variador, las corrientes, el voltaje y la potencia no se pueden comprobar. Escríbelo arriba, en <a href="#eq-variador">El variador</a>.</p>';
+  $('eqLista').value=eqParText(M);
+  box.innerHTML=h;
+}
+/* Los avisos de cada bloque, junto a sus casillas */
+function rEqMarks(M){
+  document.querySelectorAll('#equipo input[data-k]').forEach(function(i){i.classList.toggle('bad',!!M.bad[i.dataset.k]);});
+  [['eqMotWarn','md'],['eqRedWarn','r'],['eqCargaWarn','c']].forEach(function(r){const b=$(r[0]);if(b)b.innerHTML=M.w.filter(function(x){return x.st!=='ok'&&r[1].indexOf(x.sec)>=0;}).map(function(x){return'<p class="warn">'+esc(x.txt)+'</p>';}).join('');});
+}
+function rEq(){
+  if(!$('equipo'))return;
+  const M=eqCalc(),e=eq();
+  document.querySelectorAll('#eqUnit [data-v]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===e.mu));});
+  const pl=$('eqPolos');if(pl)pl.textContent=M.polos?M.polos+' polos, calculados de las rpm':'';
+  rEqMot(M);rEqRed(M);rEqCarga(M);rEqPar(M);rEqMarks(M);
+}
+/* Los polos salen de las rpm y la frecuencia: se escriben solos, también en Puesta en marcha */
+function eqAutoPolos(){
+  const o=ar(),f=eqNum(o.hz,15,500),n=eqNum(o.rpm,1,24000);if(!isN(f)||!isN(n))return;
+  const pp=Math.floor(60*f/n+1e-9);if(pp<1||pp>20)return;
+  o.polos=String(2*pp);
+}
+/* Una misma casilla puede estar en dos módulos: las demás copias se ponen al día, salvo la que se está escribiendo */
+function eqMirror(sel,val,skip){document.querySelectorAll(sel).forEach(function(i){if(i!==skip&&i!==document.activeElement&&i.value!==val)i.value=val;});}
+function eqAfterDrv(t){
+  eqMirror('[data-inp="eqDrv"]',eq().drv,t);
+  save();rEqDrv();rEq();
+  if(typeof rRev==='function')rRev();
+  if(typeof rArOut==='function')rArOut();
+  if(typeof rParams==='function')rParams();
+}
+INPUTS.eqDrv=function(t){eq().drv=t.value.slice(0,24);eqAfterDrv(t);};
+INPUTS.eqF=function(t){eq()[t.dataset.k]=t.value.slice(0,10);save();rEq();if(typeof rArOut==='function'&&t.dataset.k==='mp')rArOut();};
+ACTS.eqUnit=function(b,d){if(!EQ_UN[d.v])return;eq().mu=d.v;save();rEq();if(typeof rArOut==='function')rArOut();};
+ACTS.eqUse=function(b,d){eq().drv=String(d.v||'').slice(0,24);eqAfterDrv(null);const i=$('eqDrv');if(i)i.value=eq().drv;if(d.go){mark(b,$('eq-variador'));go('eq-variador');}};
+ACTS.eqDrvClear=function(){eq().drv='';eqAfterDrv(null);document.querySelectorAll('[data-inp="eqDrv"]').forEach(function(i){i.value='';});};
+ACTS.eq2rv=function(b){mark(b,$('pa-revisar'));rvSet(eqParText(eqCalc()));go('pa-revisar');};
+ACTS.eqCopy=function(){
+  const ta=$('eqLista'),say=function(m){$('eqMsg').textContent=m;},fall=function(){ta.focus();ta.select();say('No se pudo copiar solo. El texto quedó seleccionado: cópialo desde ahí.');};
+  try{navigator.clipboard.writeText(ta.value).then(function(){say('Lista copiada.');},fall);}catch(err){fall();}
+};
+STARTS.push(function(){
+  const e=eq(),o=ar();
+  document.querySelectorAll('[data-inp="eqDrv"]').forEach(function(i){i.value=e.drv;});
+  document.querySelectorAll('[data-inp="eqF"]').forEach(function(i){i.value=e[i.dataset.k]||'';});
+  document.querySelectorAll('[data-inp="arF"]').forEach(function(i){i.value=o[i.dataset.k]||'';});
+  const f=$('eqDrvFam');if(f)f.innerHTML=drvFamHTML();
+  rEqDrv();rEq();
+});
 
 /* ===== 34-aplicaciones.js ===== */
 /* Módulo Aplicaciones: ejemplos resueltos. Cada uno se puede leer en el revisor de valores o abrir en su armador.
@@ -4545,8 +5189,8 @@ ACTS.apSl=function(b,d){
 };
 ACTS.apAr=function(b,d){
   const A=apGet(d.id);if(!A||!A.ar)return;const o=ar();Object.keys(A.ar).forEach(function(k){o[k]=A.ar[k];});save();
-  document.querySelectorAll('#arranque [data-inp="arF"]').forEach(function(i){if(i.dataset.k in o)i.value=o[i.dataset.k];});
-  rAr();mark(b,$('ar-config'));go('ar-config');
+  document.querySelectorAll('[data-inp="arF"]').forEach(function(i){if(i.dataset.k in o)i.value=o[i.dataset.k];});
+  rAr();rEq();mark(b,$('ar-config'));go('ar-config');
 };
 ACTS.apPid=function(b,d){
   const A=apGet(d.id);if(!A||!A.pid)return;const o=pid();Object.keys(A.pid).forEach(function(k){o[k]=A.pid[k];});save();
@@ -4833,6 +5477,8 @@ function arBuild(){
   add('P034',a?a+' A':'corriente de la placa','Corriente a plena carga');
   add('P035',po||'polos del motor','Polos del motor');
   add('P036',rpm?rpm+' rpm':'rpm de la placa','Velocidad de placa');
+  const EQ=eqCalc(); /* lo que se escribió en Tu equipo: la potencia y el modelo del variador */
+  if(EQ.kw!==null)add('P037',EQ.kw.toFixed(2)+' kW','Potencia de placa');
   /* arranque */
   const S=AR_START.filter(function(r){return r[0]===o.start;})[0];
   add('P046',S[2],'Quién arranca: '+S[1].toLowerCase());
@@ -4884,6 +5530,7 @@ function arBuild(){
   const E=[];
   if(fmin!==null&&fmax!==null&&+fmin>=+fmax)E.push('La frecuencia máxima tiene que ser mayor que la mínima.');
   if(!acc||!dec)E.push('Las rampas van de 0.00 a 600.00 s.');
+  EQ.w.forEach(function(x){if(x.st==='bad'&&x.sec==='d')E.push(x.txt);});
   if(o.v!==''&&!v)E.push('El voltaje de placa no parece válido.');
   if(o.a!==''&&!a)E.push('La corriente de placa no parece válida.');
   if(dec&&+dec<1&&o.stop==='0')N.push('Con una desaceleración muy corta puede salir F005 por sobrevoltaje. Si pasa, alárgala o usa resistencia de frenado.');
@@ -4934,7 +5581,13 @@ function arWireSpec(){
   if(o.start==='mb'||o.speed==='mb'){groups.push(WIRES.rs485().groups[0]);alt.push('red RS-485 en los pines 4 y 5 del conector RJ45');}
   return{alt:'Cableado de control, todo contra el borne '+(snk?'04':'11')+': '+alt.join(', ')+'.',groups:groups};
 }
-INPUTS.arF=function(t){ar()[t.dataset.k]=t.value.slice(0,8);save();rArOut();};
+/* La placa del motor también se escribe en Tu equipo: las dos copias de cada casilla se mantienen iguales, y los polos salen solos de las rpm */
+INPUTS.arF=function(t){
+  const k=t.dataset.k,o=ar();o[k]=t.value.slice(0,8);
+  if(k==='rpm'||k==='hz'){eqAutoPolos();eqMirror('[data-inp="arF"][data-k="polos"]',o.polos,t);}
+  eqMirror('[data-inp="arF"][data-k="'+k+'"]',o[k],t);
+  save();rArOut();rEq();
+};
 ACTS.arCopy=function(){
   const ta=$('arLista'),say=function(m){$('arMsg').textContent=m;},fall=function(){ta.focus();ta.select();say('No se pudo copiar solo. El texto quedó seleccionado: cópialo desde ahí.');};
   try{navigator.clipboard.writeText(ta.value).then(function(){say('Lista copiada.');},fall);}catch(err){fall();}
