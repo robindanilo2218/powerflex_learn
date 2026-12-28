@@ -2,6 +2,8 @@
 
 Guía interactiva en español para aprender a programar el variador PowerFlex 525 desde su teclado.
 
+Material de estudio interno del taller eléctrico.
+
 Todo está en un solo archivo: `index.html`.
 
 ---
@@ -9,11 +11,14 @@ Todo está en un solo archivo: `index.html`.
 ## Módulos
 
 - **Teclado:** las teclas, la pantalla y la rutina para cambiar un parámetro.
-- **Puesta en marcha:** cuatro preguntas que arman la lista de parámetros y el cableado de control.
-- **Bornes:** la regleta de control, 2 y 3 hilos, y todas las funciones de entradas y salidas.
-- **Parámetros:** los 509 parámetros con buscador, valor de fábrica, rango y opciones.
+- **Puesta en marcha:** preguntas que arman la lista de parámetros y dibujan el cableado de control.
+- **Bornes:** la regleta, 2 y 3 hilos, entradas, salidas y analógicas, con sus dibujos.
+- **Parámetros:** los 509, con buscador, valor de fábrica, rango, opciones y página del manual.
 - **Fallas:** los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.
 - **StepLogic:** secuencias con L180 a L187, con escalera, simulador, temporizador y contador.
+- **PID:** preguntas que arman el lazo, consigna en porcentaje y cómo afinarlo.
+- **Posición:** encoder, cuentas por unidad, modos y home.
+- **Red:** dirección IP desde el teclado, Modbus RTU, palabra de mando y de estado.
 - **Glosario.**
 
 ---
@@ -26,6 +31,26 @@ Todo está en un solo archivo: `index.html`.
 No necesita conexión ni instalar nada.
 
 En Android, el visor de archivos no ejecuta los botones. Elige «Abrir con» y luego Chrome.
+
+---
+
+## Las páginas del manual
+
+Cada parámetro y cada falla dice en qué página del manual está.
+
+Al tocar la página se abre el manual en línea, en la biblioteca de Rockwell. Eso sí pide internet.
+
+---
+
+## Usar tu PDF descargado
+
+Funciona en una computadora.
+
+1. Guarda el PDF del manual en la misma carpeta que `index.html`.
+2. Ponle el nombre `520-um001_-es-e.pdf`.
+3. Al pie de la guía, elige «Abrir mi PDF descargado».
+
+Desde entonces cada página abre tu PDF, sin internet.
 
 ---
 
@@ -47,11 +72,14 @@ Confirma cada valor en el manual de tu variador antes de ponerlo en marcha.
 
 ---
 
-## Lo que falta
+## Lo que no cubre
 
-PID, posicionamiento con encoder y configuración de red todavía no tienen módulo propio.
+- Instalación de potencia: cables, fusibles y puesta a tierra.
+- La función de seguridad (desconexión de par segura) a fondo.
+- Motores de imanes permanentes y de reluctancia.
+- Configurar el variador dentro del programa de un PLC.
 
-Sus parámetros sí aparecen en el buscador.
+Para eso, el manual.
 
 ---
 
