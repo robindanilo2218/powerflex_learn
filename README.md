@@ -12,6 +12,7 @@ Todo está en un solo archivo: `index.html`.
 
 - **Teclado:** las teclas, la pantalla y la rutina para cambiar un parámetro.
 - **Puesta en marcha:** preguntas que arman la lista de parámetros y dibujan el cableado de control.
+- **Aplicaciones:** ejemplos resueltos, con cableado, parámetros y simulador del portón.
 - **Bornes:** la regleta, 2 y 3 hilos, entradas, salidas y analógicas, con sus dibujos.
 - **Parámetros:** los 509, con buscador, valor de fábrica, rango, opciones y página del manual. Trae el revisor de valores.
 - **Fallas:** los códigos F, qué revisar, cómo borrarlos y qué mirar si no arranca.
@@ -23,13 +24,32 @@ Todo está en un solo archivo: `index.html`.
 
 ---
 
+## Aplicaciones
+
+Casos completos: qué hace la máquina, cómo se cablea y qué parámetros se tocan.
+
+- De nuestro taller: el portón con un pulsador y dos finales de carrera (plano rev 2).
+- Casos típicos: pulsadores con potenciómetro, banda de tres velocidades, subir y bajar, ventilador con 4 a 20 mA, bomba con PID, mezcladora, contador y PLC por EtherNet/IP.
+
+---
+
+## Armar y leer
+
+La guía trabaja en las dos direcciones.
+
+- **Armar:** contestas preguntas y sale la lista. El botón «Revisar esta lista» la pasa al revisor.
+- **Leer:** escribes los valores que tiene un variador y dice qué hace cada uno y cuáles ya no están de fábrica.
+- Si la lista trae códigos `L180` a `L187`, explica la secuencia y la abre en el armador de StepLogic.
+
+---
+
 ## Revisar valores
 
 Está en Parámetros › Revisar valores.
 
 Escribes un parámetro por línea, por ejemplo `P046 = 2`.
 
-La guía dice si el variador acepta ese valor, qué significa y si se contradice con los demás.
+La guía dice si el variador acepta ese valor, qué significa, si ya no es el de fábrica y si se contradice con los demás.
 
 ---
 
